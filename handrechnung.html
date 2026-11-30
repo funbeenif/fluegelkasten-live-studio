@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="de" data-ver="1.1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handrechnung Flügelkasten K1.03 · HFL WiSe 2026/27</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .page { max-width: 960px; margin: 0 auto; }
+    .header-box {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #cbd5e1);
+      border-left: 4px solid var(--primary, #2563eb);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    h1 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+    .sub { margin: 0; font-size: 12.5px; color: var(--muted-foreground, #475569); }
+    .print-btn {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sec {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #cbd5e1);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .sec h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border, #cbd5e1);
+      padding-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sec h2 span.ref {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted-foreground, #64748b);
+    }
+    .sec h3 {
+      margin: 12px 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary, #2563eb);
+    }
+    ul { margin: 4px 0 8px; padding-left: 18px; }
+    li { margin: 3px 0; }
+
+    /* Textbook math typography (pure CSS, CSP-safe) */
+    .math, .eq {
+      font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .eq {
+      background: var(--background, #f1f5f9);
+      border: 1px solid var(--border, #cbd5e1);
+      border-radius: 6px;
+      padding: 9px 13px;
+      margin: 7px 0;
+      overflow-x: auto;
+    }
+    .eq-row {
+      display: block;
+      line-height: 2.25;
+      margin: 2px 0;
+    }
+    .eq-row + .eq-row { margin-top: 6px; }
+    .sec h2 > span:first-child { flex: 1; }
+    .lbl {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-foreground, #475569);
+      margin-right: 4px;
+    }
+    .var { font-style: italic; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.15;
+      font-size: 0.92em;
+    }
+    .frac > .num {
+      padding: 0 4px 2px;
+      border-bottom: 1.3px solid currentColor;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .frac > .den {
+      padding: 2px 4px 0;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .sqrt-sign {
+      font-size: 1.25em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      padding-right: 1px;
+      transform: translateY(1px);
+    }
+    .sqrt-body {
+      border-top: 1.3px solid currentColor;
+      padding: 2px 4px 0 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .sumop {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 3px;
+    }
+    .sumop .lim { font-size: 0.65em; }
+    .sumop .sym { font-size: 1.35em; line-height: 0.95; }
+    .par { font-size: 1.25em; font-weight: 400; line-height: 1; vertical-align: middle; }
+    .par-lg { font-size: 1.75em; font-weight: 300; line-height: 1; vertical-align: middle; }
+
+    .ok { color: var(--success, #15803d); font-weight: 700; }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .mini-box {
+      background: var(--background, #f8fafc);
+      border: 1px solid var(--border, #cbd5e1);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      border: 1px solid var(--border, #cbd5e1);
+      padding: 4px 7px;
+      text-align: right;
+    }
+    th {
+      background: var(--background, #f1f5f9);
+      font-weight: 600;
+      text-align: center;
+    }
+    td.l, th.l { text-align: left; }
+    td.c, th.c { text-align: center; }
+    tr.hi {
+      background: color-mix(in srgb, var(--primary, #2563eb) 9%, transparent);
+      font-weight: 600;
+    }
+    .note { font-size: 12px; color: var(--muted-foreground, #475569); margin: 4px 0 0; }
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 0; font-size: 11px; }
+      .print-btn { display: none; }
+      .sec, .header-box { border: 1px solid #94a3b8; break-inside: avoid; }
+      .eq { background: #f8fafc; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-box">
+    <div class="header-top">
+      <div>
+        <h1>Handrechnung Flügelkasten · Variante K1.03</h1>
+        <p class="sub">HAW Hamburg · HFL WiSe 2026/27 · Gruppe 5 · Unten gestuft (Durchlauf-Obergurt, bündige Stufenrippen, TF 0,8 mm)</p>
+      </div>
+      <button id="btnPrint" class="print-btn">Drucken / PDF</button>
+    </div>
+  </div>
+
+  <!-- 0. GEGEBEN -->
+  <section class="sec">
+    <h2>0. Gegeben &amp; gewählte Abmessungen <span class="ref">Folie 13–18 · Ergänzungen Prof. Linke</span></h2>
+    <div class="grid2">
+      <div class="mini-box">
+        <strong>Lastfall &amp; Material (Balsaholz)</strong>
+        <ul>
+          <li>Kragarm: <span class="math"><span class="var">L</span> = 800 mm</span>, <span class="math"><span class="var">m</span><sub>Prüf</sub> = 10 kg</span> &rarr; <span class="math"><span class="var">F</span><sub>z</sub> = 10 &middot; 9,81 = <b>98,1 N</b></span> (<span class="math"><span class="var">e</span><sub>y</sub> = 0</span>)</li>
+          <li><span class="math"><span class="var">E</span><sub>&parallel;</sub> = 3.000 MPa</span>, <span class="math"><span class="var">E</span><sub>Haut</sub> = 2.000 MPa</span>, <span class="math"><span class="var">E</span><sub>&perp;</sub> = 100 MPa</span></li>
+          <li><span class="math"><span class="var">G</span> = 150 MPa</span>, <span class="math">&nu; = 0,30</span>, <span class="math">&rho; = 150 kg/m³ = 1,5&middot;10<sup>&minus;4</sup> g/mm³</span></li>
+          <li><span class="math"><span class="var">R</span><sub>m,Z</sub> = <span class="var">R</span><sub>m,D</sub> = 10,0 MPa</span> (<span class="math"><span class="var">S</span><sub>min</sub> = 2,0</span>), <span class="math">&tau;<sub>B</sub> = 2,0 MPa</span> (<span class="math"><span class="var">S</span><sub>Steg,min</sub> = 1,3</span>)</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <strong>Geometrie K1.03 (3 Abschnitte, 8 Kammern &agrave; 100 mm)</strong>
+        <ul>
+          <li>Breite konstant: <span class="math"><b><span class="var">b</span> = 60 mm</b></span> &middot; Höhe unten gestuft: <span class="math"><b><span class="var">h</span> = 67 &rarr; 46 &rarr; 40 mm</b></span></li>
+          <li>Stufen bei <span class="math"><span class="var">x</span><sub>S1</sub> = 400 mm</span>, <span class="math"><span class="var">x</span><sub>S2</sub> = 600 mm</span>; Testfeld: <span class="math">300&ndash;400 mm</span></li>
+          <li>Häute außen: <span class="math"><span class="var">t</span><sub>Ho</sub> = <span class="var">t</span><sub>Hu</sub> = 0,8 mm</span> &middot; Steg: <span class="math"><span class="var">t</span><sub>St</sub> = 1,0 mm</span> (TF: <b>0,8 mm</b>)</li>
+          <li>Obergurt ohne Stoß: <span class="math">2&times; 8&times;8</span> (0&ndash;800) + <span class="math"><b>2&rarr;2&rarr;0 &times; 7&times;7</b></span> (0&ndash;600)</li>
+          <li>Untergurt gestuft (bündig, <span class="math"><span class="var">l</span><sub>üb</sub> = 0</span>): Eck <span class="math">8/6/6</span> + Zw <span class="math">2/3/2 &times; 7/6/6</span></li>
+          <li>Rippen: <span class="math"><span class="var">t</span><sub>R</sub> = 2,0 mm</span>, Loch 50 %; Stufenrippen mit <span class="math">8&times;8</span>-Rahmen (<span class="math">5/4v + 3h</span>)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="lbl">Plattenmodul:</span>
+        <span class="var">E</span><sub>Platte</sub> =
+        <span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-body"><span class="var">E</span><sub>Haut</sub> &middot; <span class="var">E</span><sub>&perp;</sub></span></span>
+        =
+        <span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-body">2.000 &middot; 100</span></span>
+        = <b>447,21 MPa</b>
+      </div>
+      <div class="eq-row">
+        <span class="lbl">Vorab-Check:</span>
+        <span class="var">A</span><sub>Stirn,1</sub> = 60 &middot; 67 = <b>4.020 mm²</b>,
+        <span class="var">A</span><sub>Stirn,3</sub> = 60 &middot; 40 = <b>2.400 mm²</b> (&ge; 1.000 <span class="ok">ok</span>) &nbsp;|&nbsp;
+        <span class="var">h</span><sub>R,min</sub> = 40 &minus; 0,8 &minus; 0,8 &minus; 8 &minus; 6 = <b>24,4 mm</b> (&ge; 15 <span class="ok">ok</span>) &nbsp;|&nbsp;
+        Stegabstand: <span class="var">g</span><sub>o</sub> = <span class="frac"><span class="num">58 &minus; 16 &minus; 14</span><span class="den">3</span></span> = <b>9,3 mm</b>,
+        <span class="var">g</span><sub>u,min</sub> = <span class="frac"><span class="num">58 &minus; 12 &minus; 18</span><span class="den">4</span></span> = <b>7,0 mm</b> (<span class="ok">ok</span>)
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. SCHNITTGRÖSSEN -->
+  <section class="sec">
+    <h2>1. Schnittgrößen am Kragarm <span class="ref">LN2015 Kap. 2</span></h2>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">Q</span><sub>z</sub>(<span class="var">x</span>) = +<span class="var">F</span><sub>z</sub> = <b>98,1 N</b> (konstant)
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <span class="var">M</span><sub>by</sub>(<span class="var">x</span>) = &minus;<span class="var">F</span><sub>z</sub> &middot; (<span class="var">L</span> &minus; <span class="var">x</span>)
+        &nbsp;(maßgebend am linken Kammereintritt <span class="var">x</span><sub>0</sub>)
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Kammer</th><th>Bereich [mm]</th><th>x<sub>0</sub> [mm]</th><th>L &minus; x<sub>0</sub> [mm]</th><th>Q<sub>z</sub> [N]</th><th>|M<sub>by</sub>(x<sub>0</sub>)| [Nmm]</th><th>|M<sub>by</sub>| [Nm]</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="c">K1 (Wurzel)</td><td class="c">0 &ndash; 100</td><td>0</td><td>800</td><td>98,1</td><td><b>78.480</b></td><td>78,48</td></tr>
+        <tr><td class="c">K2 (A1)</td><td class="c">100 &ndash; 200</td><td>100</td><td>700</td><td>98,1</td><td>68.670</td><td>68,67</td></tr>
+        <tr><td class="c">K3 (A1)</td><td class="c">200 &ndash; 300</td><td>200</td><td>600</td><td>98,1</td><td>58.860</td><td>58,86</td></tr>
+        <tr class="hi"><td class="c">K4 (Testfeld)</td><td class="c">300 &ndash; 400</td><td>300</td><td>500</td><td>98,1</td><td><b>49.050</b></td><td>49,05</td></tr>
+        <tr><td class="c">K5 (A2)</td><td class="c">400 &ndash; 500</td><td>400</td><td>400</td><td>98,1</td><td>39.240</td><td>39,24</td></tr>
+        <tr><td class="c">K6 (A2)</td><td class="c">500 &ndash; 600</td><td>500</td><td>300</td><td>98,1</td><td>29.430</td><td>29,43</td></tr>
+        <tr><td class="c">K7 (A3)</td><td class="c">600 &ndash; 700</td><td>600</td><td>200</td><td>98,1</td><td>19.620</td><td>19,62</td></tr>
+        <tr><td class="c">K8 (Spitze)</td><td class="c">700 &ndash; 800</td><td>700</td><td>100</td><td>98,1</td><td>9.810</td><td>9,81</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. QUERSCHNITTSWERTE -->
+  <section class="sec">
+    <h2>2. Querschnittswerte A, z<sub>S</sub> und I<sub>y</sub> (Steiner) <span class="ref">LN2015 Gl. (3.39), (3.53)</span></h2>
+    <p class="note">Koordinaten: <span class="math"><span class="var">z</span> = 0</span> auf halber Höhe <span class="math"><span class="var">h</span>/2</span>, <span class="math">+<span class="var">z</span></span> nach unten (Druck), <span class="math">&minus;<span class="var">z</span></span> nach oben (Zug). Außenhäute bündig außen auf den Eckstringern.</p>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">z</span><sub>S</sub> =
+        <span class="frac">
+          <span class="num"><span class="sumop"><span class="sym">&sum;</span></span> <span class="var">A</span><sub>i</sub> &middot; <span class="var">z</span><sub>i</sub></span>
+          <span class="den"><span class="sumop"><span class="sym">&sum;</span></span> <span class="var">A</span><sub>i</sub></span>
+        </span>
+        &nbsp;&nbsp;,&nbsp;&nbsp;&nbsp;
+        <span class="var">I</span><sub>y</sub> =
+        <span class="sumop"><span class="sym">&sum;</span></span>
+        <span class="par-lg">(</span>
+        <span class="frac"><span class="num"><span class="var">b</span><sub>i</sub> &middot; <span class="var">h</span><sub>i</sub><sup>3</sup></span><span class="den">12</span></span>
+        + <span class="var">A</span><sub>i</sub> &middot; (<span class="var">z</span><sub>i</sub> &minus; <span class="var">z</span><sub>S</sub>)<sup>2</sup>
+        <span class="par-lg">)</span>
+      </div>
+    </div>
+
+    <h3>2.1 Abschnitt 1 außerhalb Testfeld (K1&ndash;K3, x = 0&ndash;300 mm): b = 60, h = 67, t<sub>St</sub> = 1,0 mm</h3>
+    <ul>
+      <li><span class="math"><span class="var">b</span><sub>i</sub> = 60 &minus; 2&middot;1,0 = 58,0 mm</span>, <span class="math"><span class="var">h</span><sub>st</sub> = 67 &minus; 1,6 = 65,4 mm</span></li>
+      <li>Teilflächen: <span class="math"><span class="var">A</span><sub>Ho</sub> = <span class="var">A</span><sub>Hu</sub> = 58&middot;0,8 = 46,4 mm²</span>; <span class="math"><span class="var">A</span><sub>st</sub> = 2&middot;1,0&middot;65,4 = 130,8 mm²</span>; <span class="math"><span class="var">A</span><sub>eo</sub> = <span class="var">A</span><sub>eu</sub> = 2&middot;64 = 128,0 mm²</span>; <span class="math"><span class="var">A</span><sub>so</sub> = <span class="var">A</span><sub>su</sub> = 2&middot;49 = 98,0 mm²</span></li>
+      <li><span class="math"><b><span class="var">A</span><sub>1</sub> = 675,60 mm²</b></span> &middot; doppelsymmetrisch &rarr; <span class="math"><b><span class="var">z</span><sub>S,1</sub> = 0,00 mm</b></span></li>
+    </ul>
+    <div class="eq">
+      <div class="eq-row">
+        Abstände: |<span class="var">z</span><sub>H</sub>| = 33,10 mm, &nbsp;|<span class="var">z</span><sub>e</sub>| = 28,70 mm, &nbsp;|<span class="var">z</span><sub>s</sub>| = 29,20 mm
+      </div>
+      <div class="eq-row">
+        <span class="var">I</span><sub>y,1</sub> =
+        2&middot;<span class="par-lg">(</span><span class="frac"><span class="num">58 &middot; 0,8<sup>3</sup></span><span class="den">12</span></span> + 46,4 &middot; 33,10<sup>2</sup><span class="par-lg">)</span>
+        + 2&middot;<span class="frac"><span class="num">1,0 &middot; 65,4<sup>3</sup></span><span class="den">12</span></span>
+        + 4&middot;<span class="par-lg">(</span><span class="frac"><span class="num">8<sup>4</sup></span><span class="den">12</span></span> + 64 &middot; 28,70<sup>2</sup><span class="par-lg">)</span>
+        + 4&middot;<span class="par-lg">(</span><span class="frac"><span class="num">7<sup>4</sup></span><span class="den">12</span></span> + 49 &middot; 29,20<sup>2</sup><span class="par-lg">)</span>
+        = <b>528.446 mm<sup>4</sup></b>
+      </div>
+    </div>
+
+    <h3>2.2 Abschnitt 1 im Testfeld (K4, x = 300&ndash;400 mm): b = 60, h = 67, t<sub>St,TF</sub> = 0,8 mm</h3>
+    <ul>
+      <li><span class="math"><span class="var">b</span><sub>i</sub> = 60 &minus; 2&middot;0,8 = 58,4 mm</span>, <span class="math"><span class="var">A</span><sub>st</sub> = 2&middot;0,8&middot;65,4 = 104,64 mm²</span>, <span class="math"><span class="var">A</span><sub>Ho</sub> = <span class="var">A</span><sub>Hu</sub> = 46,72 mm²</span></li>
+      <li><span class="math"><b><span class="var">A</span><sub>TF</sub> = 650,08 mm²</b></span>, <span class="math"><b><span class="var">z</span><sub>S,TF</sub> = 0,00 mm</b></span>, <span class="math"><b><span class="var">I</span><sub>y,TF</sub> = 519.823 mm<sup>4</sup></b></span></li>
+    </ul>
+
+    <h3>2.3 Abschnitt 2 (K5&ndash;K6, x = 400&ndash;600 mm): b = 60, h = 46, t<sub>St</sub> = 1,0 mm</h3>
+    <ul>
+      <li><span class="math"><span class="var">h</span><sub>st</sub> = 44,4 mm</span>; <span class="math"><span class="var">A</span><sub>Ho</sub> = <span class="var">A</span><sub>Hu</sub> = 46,4</span>, <span class="math"><span class="var">A</span><sub>st</sub> = 88,8</span>; OG: <span class="math"><span class="var">A</span><sub>eo</sub> = 128</span> (<span class="math">&minus;18,2</span>), <span class="math"><span class="var">A</span><sub>so</sub> = 98</span> (<span class="math">&minus;18,7</span>); UG: <span class="math"><span class="var">A</span><sub>eu</sub>+<span class="var">A</span><sub>su</sub> = 180</span> (<span class="math">+19,2</span>)</li>
+    </ul>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">A</span><sub>2</sub> = <b>587,60 mm²</b> &nbsp;|&nbsp;
+        <span class="var">z</span><sub>S,2</sub> =
+        <span class="frac">
+          <span class="num">46,4&middot;(&minus;22,6) + 128&middot;(&minus;18,2) + 98&middot;(&minus;18,7) + 46,4&middot;22,6 + 180&middot;19,2</span>
+          <span class="den">587,60</span>
+        </span>
+        = <span class="frac"><span class="num">&minus;706,2</span><span class="den">587,60</span></span> = <b>&minus;1,202 mm</b>
+      </div>
+      <div class="eq-row">
+        <span class="var">I</span><sub>y,2</sub> = <b>205.789 mm<sup>4</sup></b>
+      </div>
+    </div>
+
+    <h3>2.4 Abschnitt 3 (K7&ndash;K8, x = 600&ndash;800 mm): b = 60, h = 40, t<sub>St</sub> = 1,0 mm</h3>
+    <ul>
+      <li><span class="math"><span class="var">h</span><sub>st</sub> = 38,4 mm</span>; <span class="math"><span class="var">A</span><sub>Ho</sub> = <span class="var">A</span><sub>Hu</sub> = 46,4</span>, <span class="math"><span class="var">A</span><sub>st</sub> = 76,8</span>; OG: <span class="math"><span class="var">A</span><sub>eo</sub> = 128</span> (<span class="math">&minus;15,2</span>, <span class="math"><span class="var">n</span><sub>so3</sub> = 0</span>); UG: <span class="math">144</span> (<span class="math">+16,2</span>)</li>
+    </ul>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">A</span><sub>3</sub> = <b>441,60 mm²</b> &nbsp;|&nbsp;
+        <span class="var">z</span><sub>S,3</sub> =
+        <span class="frac">
+          <span class="num">46,4&middot;(&minus;19,6) + 128&middot;(&minus;15,2) + 46,4&middot;19,6 + 144&middot;16,2</span>
+          <span class="den">441,60</span>
+        </span>
+        = <span class="frac"><span class="num">+387,2</span><span class="den">441,60</span></span> = <b>+0,877 mm</b>
+      </div>
+      <div class="eq-row">
+        <span class="var">I</span><sub>y,3</sub> = <b>113.232 mm<sup>4</sup></b>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SCHUBFLÄCHE & KAPPA -->
+  <section class="sec">
+    <h2><span>3. Exakte Timoshenko-Schubfläche A<sub>Q</sub> &amp; Schubfaktor &kappa;</span> <span class="ref">LN2015 Kap. 7.6, Gl. (7.87)</span></h2>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">A</span><sub>Q</sub> = <span class="frac"><span class="num"><span class="var">I</span><sub>y</sub><sup>2</sup></span><span class="den"><span class="var">J</span><sub>Stege</sub> + <span class="var">J</span><sub>Ho</sub> + <span class="var">J</span><sub>Hu</sub></span></span>
+        &nbsp;&nbsp;,&nbsp;&nbsp;&nbsp;
+        &kappa; = <span class="frac"><span class="num"><span class="var">A</span><sub>Q</sub></span><span class="den"><span class="var">A</span></span></span>
+        &nbsp;&nbsp;,&nbsp;&nbsp;&nbsp;
+        <span class="var">S</span><sub>w</sub>(<span class="var">z</span>) = <span class="var">S</span><sub>0</sub> + <span class="var">t</span><sub>st</sub> &middot; <span class="par-lg">[</span> <span class="var">z</span><sub>S</sub>&middot;(<span class="var">z</span> &minus; <span class="var">z</span><sub>1</sub>) &minus; <span class="frac"><span class="num">1</span><span class="den">2</span></span>&middot;(<span class="var">z</span><sup>2</sup> &minus; <span class="var">z</span><sub>1</sub><sup>2</sup>) <span class="par-lg">]</span>
+      </div>
+      <div class="eq-row">
+        <span class="var">J</span><sub>Stege</sub> = <span class="frac"><span class="num">2</span><span class="den"><span class="var">t</span><sub>st</sub></span></span> &middot; <span class="frac"><span class="num"><span class="var">h</span><sub>st</sub></span><span class="den">18</span></span> &middot;
+        <span class="par">[</span> 5&middot;<span class="var">S</span><sub>w</sub>(<span class="var">z</span><sub>m</sub> &minus; &Delta;<span class="var">l</span>)<sup>2</sup> + 8&middot;<span class="var">S</span><sub>w</sub>(<span class="var">z</span><sub>m</sub>)<sup>2</sup> + 5&middot;<span class="var">S</span><sub>w</sub>(<span class="var">z</span><sub>m</sub> + &Delta;<span class="var">l</span>)<sup>2</sup> <span class="par">]</span>
+        &nbsp;,&nbsp;&nbsp;
+        <span class="var">J</span><sub>H</sub> = <span class="frac"><span class="num"><span class="var">b</span><sub>i</sub></span><span class="den">3&middot;<span class="var">t</span><sub>H</sub></span></span> &middot; <span class="var">S</span><sub>H,in</sub><sup>2</sup>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Querschnitt</th><th>S<sub>0</sub> [mm³]</th><th>S<sub>w,max</sub>(z<sub>S</sub>) [mm³]</th><th>I<sub>y</sub> [mm⁴]</th><th>A<sub>Q,exakt</sub> [mm²]</th><th>A [mm²]</th><th>&kappa; = A<sub>Q</sub>/A</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l">Abschn. 1 (außerh. TF)</td><td>3.495,5</td><td>4.570,2</td><td>528.446</td><td><b>101,18</b></td><td>675,60</td><td><b>0,1498</b></td></tr>
+        <tr class="hi"><td class="l">Abschn. 1 (Testfeld)</td><td>3.501,1</td><td>4.468,5</td><td>519.823</td><td><b>81,91</b></td><td>650,08</td><td><b>0,1260</b></td></tr>
+        <tr><td class="l">Abschn. 2 (x = 400&ndash;600)</td><td>2.248,5</td><td>2.662,2</td><td>205.789</td><td><b>60,35</b></td><td>587,60</td><td><b>0,1027</b></td></tr>
+        <tr><td class="l">Abschn. 3 (x = 600&ndash;800)</td><td>1.471,5</td><td>1.705,5</td><td>113.232</td><td><b>54,17</b></td><td>441,60</td><td><b>0,1227</b></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. FESTIGKEIT & STABILITÄT -->
+  <section class="sec">
+    <h2>4. Festigkeits- &amp; Stabilitätsnachweise (maßgebende Kammern) <span class="ref">LN2015 Kap. 3.2, 5.2, 8.2, 8.4</span></h2>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="lbl">Zug / Druck (K1, x = 0):</span>
+        &sigma;<sub>Z/D</sub> = <span class="frac"><span class="num">|<span class="var">M</span><sub>by</sub>| &middot; |<span class="var">z</span><sub>max</sub>|</span><span class="den"><span class="var">I</span><sub>y,1</sub></span></span>
+        = <span class="frac"><span class="num">78.480 &middot; 33,5</span><span class="den">528.446</span></span> = <b>4,975 MPa</b>
+        &nbsp;&rArr;&nbsp;
+        <span class="var">S</span><sub>Z/D</sub> = <span class="frac"><span class="num"><span class="var">R</span><sub>m</sub></span><span class="den">&sigma;</span></span>
+        = <span class="frac"><span class="num">10,0</span><span class="den">4,975</span></span> = <span class="ok">2,01 &ge; 2,0</span>
+      </div>
+      <div class="eq-row">
+        <span class="lbl">Euler-Knicken (K5, x = 400):</span>
+        <span class="var">F</span><sub>str</sub> = <span class="frac"><span class="num">39.240</span><span class="den">205.789</span></span> &middot; 20,40 &middot; 36 = <b>140,05 N</b>,
+        &nbsp;
+        <span class="var">F</span><sub>krit</sub> = <span class="frac"><span class="num">&pi;<sup>2</sup> &middot; 3.000 &middot; <span class="frac"><span class="num">6<sup>4</sup></span><span class="den">12</span></span></span><span class="den">100<sup>2</sup></span></span> = <b>319,78 N</b>
+        &nbsp;&rArr;&nbsp;
+        <span class="var">S</span><sub>Knick</sub> = <span class="frac"><span class="num">319,78</span><span class="den">140,05</span></span> = <span class="ok">2,28 &ge; 2,0</span>
+      </div>
+      <div class="eq-row">
+        <span class="lbl">Bodenhaut-Beulen (K1, x = 0):</span>
+        <span class="var">b</span><sub>feld,u</sub> = <span class="frac"><span class="num">58 &minus; 2&middot;8 &minus; 2&middot;7</span><span class="den">3</span></span> = 9,333 mm,
+        &nbsp;
+        &sigma;<sub>k,H</sub> = <span class="frac"><span class="num">4 &middot; &pi;<sup>2</sup> &middot; 447,21</span><span class="den">12 &middot; (1 &minus; 0,3<sup>2</sup>)</span></span> &middot; <span class="par-lg">(</span><span class="frac"><span class="num">0,8</span><span class="den">9,333</span></span><span class="par-lg">)</span><sup>2</sup> = <b>11,88 MPa</b>
+        &nbsp;&rArr;&nbsp;
+        <span class="var">S</span><sub>Beul,H</sub> = <span class="frac"><span class="num">11,88</span><span class="den">4,916</span></span> = <span class="ok">2,42 &ge; 2,0</span>
+      </div>
+      <div class="eq-row">
+        <span class="lbl">Steg-Schub (K7/K8, x = 600):</span>
+        &tau;<sub>max</sub> = <span class="frac"><span class="num"><span class="var">Q</span><sub>z</sub> &middot; <span class="var">S</span><sub>w,max</sub></span><span class="den"><span class="var">I</span><sub>y,3</sub> &middot; <span class="var">t</span><sub>St</sub></span></span>
+        = <span class="frac"><span class="num">98,1 &middot; 1.705,5</span><span class="den">113.232 &middot; 1,0</span></span> = <b>1,478 MPa</b>
+        &nbsp;&rArr;&nbsp;
+        <span class="var">S</span><sub>Steg</sub> = <span class="frac"><span class="num">2,0</span><span class="den">1,478</span></span> = <span class="ok">1,35 &ge; 1,3</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Kammer</th><th>x [mm]</th><th>S<sub>Zug</sub></th><th>S<sub>Druck</sub></th><th>S<sub>Knick</sub></th><th>S<sub>Beul,H</sub></th><th>S<sub>Steg</sub></th><th>m<sub>Beul,Steg</sub> (Fall I)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l">K1 (Wurzel)</td><td class="c">0&ndash;100</td><td><b>2,01</b></td><td><b>2,01</b></td><td>2,79</td><td><b>2,42</b></td><td>2,36</td><td>7,71 kg</td></tr>
+        <tr><td class="l">K2 (A1)</td><td class="c">100&ndash;200</td><td>2,30</td><td>2,30</td><td>3,19</td><td>2,76</td><td>2,36</td><td>8,22 kg</td></tr>
+        <tr><td class="l">K3 (A1)</td><td class="c">200&ndash;300</td><td>2,68</td><td>2,68</td><td>3,72</td><td>3,22</td><td>2,36</td><td>8,76 kg</td></tr>
+        <tr class="hi"><td class="l">K4 (Testfeld)</td><td class="c">300&ndash;400</td><td>3,16</td><td>3,16</td><td>4,39</td><td>3,70</td><td>1,90</td><td><b>5,34 kg (TF!)</b></td></tr>
+        <tr><td class="l">K5 (A2)</td><td class="c">400&ndash;500</td><td>2,41</td><td>2,17</td><td><b>2,28</b></td><td>4,65</td><td>1,58</td><td>15,45 kg</td></tr>
+        <tr><td class="l">K6 (A2)</td><td class="c">500&ndash;600</td><td>3,21</td><td>2,89</td><td>3,04</td><td>6,20</td><td>1,58</td><td>16,33 kg</td></tr>
+        <tr><td class="l">K7 (A3)</td><td class="c">600&ndash;700</td><td>2,76</td><td>3,02</td><td>3,35</td><td>2,48</td><td><b>1,35</b></td><td>22,08 kg</td></tr>
+        <tr><td class="l">K8 (Spitze)</td><td class="c">700&ndash;800</td><td>5,53</td><td>6,04</td><td>6,69</td><td>4,97</td><td><b>1,35</b></td><td>22,82 kg</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. TESTFELD BEULEN -->
+  <section class="sec">
+    <h2>5. Seitenwandbeulen im Testfeld (x = 300&ndash;400 mm) <span class="ref">HSB 45111&ndash;45113</span></h2>
+    <ul>
+      <li><span class="math"><span class="var">a</span> = 100 mm</span>, <span class="math"><span class="var">h</span><sub>R</sub> = 67 &minus; 1,6 &minus; 8 &minus; 8 = <b>49,4 mm</b></span>, <span class="math"><span class="var">t</span><sub>St,TF</sub> = <b>0,8 mm</b></span></li>
+      <li><span class="math">&alpha; = <span class="frac"><span class="num">49,4</span><span class="den">100</span></span> = <b>0,494</b></span> &nbsp;|&nbsp; <span class="math"><span class="frac"><span class="num">0,8</span><span class="den">49,4</span></span> = 0,01619 &le; <span class="frac"><span class="num">1</span><span class="den">50</span></span></span> &rArr; <span class="math"><b>&eta; = 0,97</b></span></li>
+    </ul>
+    <div class="eq">
+      <div class="eq-row">
+        &sigma;<sub>E</sub> =
+        <span class="frac"><span class="num">&pi;<sup>2</sup> &middot; <span class="var">E</span><sub>Platte</sub></span><span class="den">12 &middot; (1 &minus; &nu;<sup>2</sup>)</span></span>
+        &middot; <span class="par-lg">(</span><span class="frac"><span class="num"><span class="var">t</span><sub>St,TF</sub></span><span class="den"><span class="var">h</span><sub>R</sub></span></span><span class="par-lg">)</span><sup>2</sup>
+        = <span class="frac"><span class="num">&pi;<sup>2</sup> &middot; 447,21</span><span class="den">12 &middot; (1 &minus; 0,3<sup>2</sup>)</span></span>
+        &middot; <span class="par-lg">(</span><span class="frac"><span class="num">0,8</span><span class="den">49,4</span></span><span class="par-lg">)</span><sup>2</sup>
+        = <b>0,1060 MPa</b>
+      </div>
+      <div class="eq-row">
+        Fall I: <span class="var">k</span><sub>LB</sub> = 5,3 + 5,8&alpha;<sup>2</sup> &minus; 5,3&alpha;<sup>3</sup> + 3,5&alpha;<sup>4</sup> = <b>6,285</b>, &nbsp;<span class="var">k</span><sub>&sigma;b</sub> = 23,88
+        &nbsp;&rArr;&nbsp;
+        &tau;<sub>krit</sub> = 0,97 &middot; 6,285 &middot; 0,1060 = <b>0,646 MPa</b>, &nbsp;&sigma;<sub>krit</sub> = 23,88 &middot; 0,1060 = <b>2,531 MPa</b>
+      </div>
+      <div class="eq-row">
+        Vorhanden (<span class="var">x</span> = 300):
+        &tau;<sub>vorh</sub> = <span class="frac"><span class="num">98,1 &middot; 4.468,5</span><span class="den">519.823 &middot; 0,8</span></span> = <b>1,054 MPa</b>, &nbsp;
+        &sigma;<sub>w,vorh</sub> = <span class="frac"><span class="num">49.050</span><span class="den">519.823</span></span> &middot; 24,7 = <b>2,331 MPa</b>
+      </div>
+      <div class="eq-row">
+        <span class="var">m</span><sub>Beul,I</sub> =
+        <span class="frac">
+          <span class="num"><span class="var">m</span><sub>Prüf</sub></span>
+          <span class="den">
+            <span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-body">
+              <span class="par-lg">(</span><span class="frac"><span class="num">&tau;<sub>vorh</sub></span><span class="den">&tau;<sub>krit</sub></span></span><span class="par-lg">)</span><sup>2</sup>
+              + <span class="par-lg">(</span><span class="frac"><span class="num">&sigma;<sub>w,vorh</sub></span><span class="den">&sigma;<sub>krit</sub></span></span><span class="par-lg">)</span><sup>2</sup>
+            </span></span>
+          </span>
+        </span>
+        =
+        <span class="frac">
+          <span class="num">10</span>
+          <span class="den">
+            <span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-body">
+              <span class="par-lg">(</span><span class="frac"><span class="num">1,054</span><span class="den">0,646</span></span><span class="par-lg">)</span><sup>2</sup>
+              + <span class="par-lg">(</span><span class="frac"><span class="num">2,331</span><span class="den">2,531</span></span><span class="par-lg">)</span><sup>2</sup>
+            </span></span>
+          </span>
+        </span>
+        = <span class="frac"><span class="num">10</span><span class="den">1,8731</span></span> = <span class="ok">5,34 kg</span>
+        &nbsp;(Fall III: 8,73 kg)
+      </div>
+    </div>
+    <ul>
+      <li><b>Prognose im 1-kg-Prüfraster:</b> <span class="math"><span class="var">F</span><sub>prog</sub> = <b>6 kg</b></span> &nbsp;|&nbsp; kritischste Nebenkammer: K1 mit <b>7,71 kg</b> &gt; 5,34 kg &rarr; <span class="ok">Testfeld beult zuerst!</span></li>
+    </ul>
+  </section>
+
+  <!-- 6. STUFENRIPPEN -->
+  <section class="sec">
+    <h2>6. Stufenrippen &amp; Schubfeld-Rahmen (x<sub>S1</sub> = 400, x<sub>S2</sub> = 600) <span class="ref">Schubfeldträgertheorie · Prof. Linke</span></h2>
+    <ul>
+      <li>Untergurt-Stringer enden <b>bündig</b> an den Stufenrippen (<span class="math"><span class="var">l</span><sub>üb</sub> = 0</span>, Testfeld 300&ndash;400 bleibt frei).</li>
+      <li>Vollständige Einrahmung durch <b>8&times;8-Rahmenstringer</b>: 5 vertikale (Unterkante&rarr;Oberkante) bei 400, 4 vertikale bei 600, je 3 horizontale Querriegel.</li>
+      <li>Abgesetzte Stringerkraft bei 400: <span class="math"><span class="var">F</span><sub>k1</sub> = <b>140,0 N</b></span> &rarr; T-Querschnitt (<span class="math"><span class="var">t</span><sub>R</sub> = 2,0</span> + <span class="math">8&times;8</span>): <span class="math"><span class="var">S</span><sub>b</sub> = 0,78</span>, <span class="math"><span class="var">S</span><sub>q</sub> = 1,20</span>.</li>
+    </ul>
+  </section>
+
+  <!-- 7. BIEGELINIE -->
+  <section class="sec">
+    <h2>7. Spitzendurchbiegung nach Timoshenko w<sub>ges</sub>(L) <span class="ref">LN2015 Kap. 3.4, Gl. (3.76)</span></h2>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="var">w</span><sub>ges</sub> = <span class="var">w</span><sub>M</sub> + <span class="var">w</span><sub>Q</sub> =
+        <span class="sumop"><span class="lim">8</span><span class="sym">&sum;</span><span class="lim"><span class="var">i</span>=1</span></span>
+        <span class="par-lg">[</span>
+        <span class="frac"><span class="num"><span class="var">F</span><sub>z</sub></span><span class="den">3 &middot; <span class="var">E</span><sub>&parallel;</sub> &middot; <span class="var">I</span><sub>y,i</sub></span></span>
+        &middot; <span class="par">(</span>(<span class="var">L</span> &minus; <span class="var">x</span><sub>0,i</sub>)<sup>3</sup> &minus; (<span class="var">L</span> &minus; <span class="var">x</span><sub>1,i</sub>)<sup>3</sup><span class="par">)</span>
+        +
+        <span class="frac"><span class="num"><span class="var">F</span><sub>z</sub> &middot; <span class="var">a</span><sub>i</sub></span><span class="den"><span class="var">G</span> &middot; <span class="var">A</span><sub>Q,i</sub></span></span>
+        <span class="par-lg">]</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Kammer</th><th>Bereich [mm]</th><th>I<sub>y</sub> [mm⁴]</th><th>A<sub>Q</sub> [mm²]</th><th>w<sub>M,i</sub> [mm]</th><th>w<sub>Q,i</sub> [mm]</th><th>w<sub>ges,i</sub> [mm]</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l">K1 (Wurzel)</td><td class="c">0 &ndash; 100</td><td>528.446</td><td>101,18</td><td>3,486</td><td>0,646</td><td>4,132</td></tr>
+        <tr><td class="l">K2 (A1)</td><td class="c">100 &ndash; 200</td><td>528.446</td><td>101,18</td><td>2,620</td><td>0,646</td><td>3,266</td></tr>
+        <tr><td class="l">K3 (A1)</td><td class="c">200 &ndash; 300</td><td>528.446</td><td>101,18</td><td>1,877</td><td>0,646</td><td>2,523</td></tr>
+        <tr class="hi"><td class="l">K4 (Testfeld)</td><td class="c">300 &ndash; 400</td><td>519.823</td><td>81,91</td><td>1,279</td><td>0,798</td><td>2,077</td></tr>
+        <tr><td class="l">K5 (A2)</td><td class="c">400 &ndash; 500</td><td>205.789</td><td>60,35</td><td>1,960</td><td>1,084</td><td>3,043</td></tr>
+        <tr><td class="l">K6 (A2)</td><td class="c">500 &ndash; 600</td><td>205.789</td><td>60,35</td><td>1,006</td><td>1,084</td><td>2,090</td></tr>
+        <tr><td class="l">K7 (A3)</td><td class="c">600 &ndash; 700</td><td>113.232</td><td>54,17</td><td>0,674</td><td>1,207</td><td>1,881</td></tr>
+        <tr><td class="l">K8 (Spitze)</td><td class="c">700 &ndash; 800</td><td>113.232</td><td>54,17</td><td>0,096</td><td>1,207</td><td>1,304</td></tr>
+        <tr class="hi"><td class="l"><b>Summe (Spitze x = 800)</b></td><td class="c">&mdash;</td><td>&mdash;</td><td>&mdash;</td><td><b>13,00 mm</b></td><td><b>7,32 mm</b></td><td><span class="ok">20,32 mm (&ge; 20 mm)</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 8. MASSE & SCORE -->
+  <section class="sec">
+    <h2>8. Massenbilanz &amp; Wertungs-Score <span class="ref">Folie 22&ndash;23 · LBL 3-Schritt-Wägung</span></h2>
+    <table>
+      <thead>
+        <tr><th class="l">Bauteilgruppe</th><th class="l">Rechnung / Ansatz</th><th>Masse [g]</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l">Kastenstruktur (8 Kammern, L &minus; 2&middot;t<sub>R</sub>)</td><td class="l">&sum; A<sub>i</sub> &middot; L<sub>mass,i</sub> &middot; 1,5&middot;10<sup>&minus;4</sup> g/mm³</td><td>70,69</td></tr>
+        <tr><td class="l">Plane Endrippen (x = 0 &amp; 800)</td><td class="l">(60&middot;67 + 60&middot;40) &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,93</td></tr>
+        <tr><td class="l">Massive Stufenrippen (x = 400 &amp; 600)</td><td class="l">(58&middot;65,4 + 58&middot;44,4) &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,91</td></tr>
+        <tr><td class="l">Innenrippen (5 Stk, 50 % Loch)</td><td class="l">(3&middot;58&middot;49,4 + 58&middot;30,4 + 58&middot;24,4) &middot; 0,5 &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,77</td></tr>
+        <tr><td class="l">Schubfeld-Rahmen (8&times;8 mm)</td><td class="l">(5&middot;65,4 + 3&middot;18 + 4&middot;44,4 + 3&middot;26) &middot; 64 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>6,11</td></tr>
+        <tr class="hi"><td class="l"><b>Balsaholz gesamt (LBL Schritt 1)</b></td><td class="l"><b>m<sub>Balsa</sub></b></td><td><b>82,41 g</b></td></tr>
+        <tr><td class="l">Leimmasse (25 %-Pauschale von G<sub>W</sub>)</td><td class="l">G<sub>L</sub> = m<sub>Balsa</sub> / 3 = 82,41 / 3</td><td>27,47 g</td></tr>
+        <tr class="hi"><td class="l"><b>Kastengewicht Wettbewerb (LBL Schritt 2)</b></td><td class="l"><b>G<sub>W</sub> = m<sub>Balsa</sub> + G<sub>L</sub></b> (ohne Endplatten)</td><td><b>109,88 g</b></td></tr>
+        <tr><td class="l">Gesamtmasse inkl. Endplatten (LBL Schritt 3)</td><td class="l">G<sub>W</sub> + 180 g</td><td>289,88 g</td></tr>
+      </tbody>
+    </table>
+    <div class="eq">
+      <div class="eq-row">
+        <span class="lbl">Score (Prognose <span class="var">P</span><sub>w</sub> = 10, <span class="var">P</span><sub>F</sub> = 10):</span>
+        <span class="var">G</span><sub>W</sub> = 0,10988 kg, &nbsp;<span class="var">G</span><sub>L</sub> = 0,02747 kg
+      </div>
+      <div class="eq-row">
+        Score = 10 + 10 &minus; 10 &middot; <span class="frac"><span class="num"><span class="var">G</span><sub>L</sub></span><span class="den"><span class="var">G</span><sub>W</sub></span></span> + <span class="frac"><span class="num">10</span><span class="den"><span class="var">G</span><sub>W</sub></span></span> &minus; <span class="var">G</span><sub>W</sub>
+        = 20 &minus; 10 &middot; <span class="frac"><span class="num">0,02747</span><span class="den">0,10988</span></span> + <span class="frac"><span class="num">10</span><span class="den">0,10988</span></span> &minus; 0,10988
+        = <b>108,40 Pkt</b>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+  document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
+  window.addEventListener('themechange', () => {});
+</script>
+</body>
+</html>
