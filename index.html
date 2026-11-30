@@ -101,11 +101,11 @@
         <label for="presetSelect" class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0">Variante (50+1):</label>
         <select id="presetSelect" class="flex-1 min-w-[260px] font-medium"></select>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button class="pill-btn" data-quick="K1.03" title="Standard: Unten gestuft 62→51→42 mm, Stringer bündig + 8×8 Rahmen, TF 0,8 mm (106,4 g)">K1.03 (Unten TF 0,8)</button>
-          <button class="pill-btn" data-quick="K1.01" title="Unten gestuft 72→41→41 mm, Stringer bündig + 8×8 Rahmen (6/5v+3/2h), TF 0,6 mm (109,1 g)">K1.01 (Unten TF 0,6)</button>
-          <button class="pill-btn" data-quick="K2.01" title="Oben gestuft (Druckgurt durchgehend glatt), Stringer bündig, TF 0,6 mm (108,7 g)">K2.01 (Oben glatt)</button>
+          <button class="pill-btn" data-quick="K1.03" title="Standard: Unten gestuft b=60, 67→46→40 mm, Durchlauf-Obergurt 8×8+7×7, Stegabstand ≥ 7,0 mm, TF 0,8 mm (109,9 g)">K1.03 (Unten TF 0,8)</button>
+          <button class="pill-btn" data-quick="K1.02" title="Leichtbau: Unten gestuft b=62, 66→44→40 mm, Durchlauf-Obergurt 8×8+6×6 (3→2→0), Steg ≥ 6,5 mm, TF 0,6 mm (108,4 g)">K1.02 (Leicht TF 0,6)</button>
+          <button class="pill-btn" data-quick="K1.06" title="Komfortbau: Unten gestuft b=62, 63→48→42 mm, Durchlauf-Obergurt 8×8+8×8, Steg ≥ 9,3 mm überall, S_Rippe=0,99 (116,0 g)">K1.06 (Komfort 9 mm)</button>
+          <button class="pill-btn" data-quick="K1.01" title="Unten gestuft 72→41→41 mm, konventionell ohne Durchlauf-OG, TF 0,6 mm (109,1 g)">K1.01 (Kompakt)</button>
           <button class="pill-btn" data-quick="K3.03" title="Beidseitig symmetrisch gestuft (Δz_S = 0), Stringer bündig, TF 0,8 mm (105,5 g)">K3.03 (Beidseitig)</button>
-          <button class="pill-btn" data-quick="K4.09" title="Unten gestuft, konstante Breite b=52 mm, Testfeld 1,0 mm (106,4 g)">K4.09 (TF 1,0 mm)</button>
           <button class="pill-btn" data-quick="K5.04" title="S_Steg ≥ 2,0 überall (Steg 2,0 mm, TF 0,9 mm; 142,8 g)">K5.04 (S_Steg ≥ 2,0)</button>
           <button class="pill-btn" data-quick="K5.10" title="Vergleichsreferenz: Thores Handrechnung (80→35→23 mm)">K5.10 (Ref Thore)</button>
           <button id="btnCopyParams" class="pill-btn" title="Aktuelle Parameter für Google Sheet 02_Eingabe kopieren">Parameter kopieren</button>
@@ -180,6 +180,12 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Stringer je Abschnitt (quadratisch, h = b, unter den Außenhäuten)</span>
               <span class="text-[var(--muted-foreground)]">Abschnitt 1: 0–x<sub>S1</sub> · 2: x<sub>S1</sub>–x<sub>S2</sub> · 3: x<sub>S2</sub>–L</span>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-semibold text-[var(--primary)]">Durchlauf-Obergurt (0 = gekoppelt an b<sub>e</sub>/b<sub>s</sub> · &gt;0 = durchgehend ohne Stoß &amp; feste y-Spur)</span>
+              </div>
+              <div id="ctrlTopDurch" class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1"></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2 space-y-1.5">
@@ -727,7 +733,7 @@
 // =========================================================================
 // 1. 50 VERIFIED 2-STEP TIMOSHENKO PRESETS (1:1 WITH GOOGLE SHEET _Varianten)
 // =========================================================================
-const PRESETS = [{"code": "K1.01", "cat": "K1", "name": "K1.01 – Unten gestuft (Leichtbau, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=61 mm, h=72→41→41 mm (h_R,min=27.8 mm, A_Stirn≥2501 mm²), t=0.6/0.6/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/5v+3/2h×8 mm (Unterkante→Oberkante, S_Rippe=0.62), w_Timo=21.28 mm, TF=2.12<6.96 kg, G_W=109.1 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 61, "b2": 61, "b3": 61, "h1": 72, "h2": 41, "h3": 41, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 3, "nsu1": 3, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.02", "cat": "K1", "name": "K1.02 – Unten gestuft (0,8/1,0, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=40 mm, h=63→45→39 mm (h_R,min=25.4 mm, A_Stirn≥1560 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/3v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.33), w_Timo=21.86 mm, TF=2.61<8.82 kg, G_W=103.2 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 40, "b2": 40, "b3": 40, "h1": 63, "h2": 45, "h3": 39, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 1, "nsu1": 3, "nsu2": 3, "nsu3": 1, "bs1": 7, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.03", "cat": "K1", "name": "K1.03 – Unten gestuft (0,8/1,0, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=46 mm, h=62→51→42 mm (h_R,min=28.4 mm, A_Stirn≥1932 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 4/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.88), w_Timo=20.77 mm, TF=6.08<9.13 kg, G_W=106.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 46, "b2": 46, "b3": 46, "h1": 62, "h2": 51, "h3": 42, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 2, "nsu1": 3, "nsu2": 2, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.04", "cat": "K1", "name": "K1.04 – Unten gestuft (Steg 1,5, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=46 mm, h=61→38→34 mm (h_R,min=16.8 mm, A_Stirn≥1564 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×6 mm (Unterkante→Oberkante, S_Rippe=0.22), w_Timo=21.99 mm, TF=6.10<25.77 kg, G_W=120.0 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 46, "b2": 46, "b3": 46, "h1": 61, "h2": 38, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.05", "cat": "K1", "name": "K1.05 – Unten gestuft (Steg 2,0, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=55 mm, h=62→38→29 mm (h_R,min=15.4 mm, A_Stirn≥1595 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.57), w_Timo=21.59 mm, TF=6.02<47.56 kg, G_W=121.2 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 55, "b2": 55, "b3": 55, "h1": 62, "h2": 38, "h3": 29, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.06", "cat": "K1", "name": "K1.06 – Unten gestuft (1,0-mm-Haut, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=40 mm, h=62→46→41 mm (h_R,min=27.0 mm, A_Stirn≥1640 mm²), t=1.0/1.0/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×6 mm (Unterkante→Oberkante, S_Rippe=0.40), w_Timo=21.34 mm, TF=6.16<9.28 kg, G_W=105.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 40, "b2": 40, "b3": 40, "h1": 62, "h2": 46, "h3": 41, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.07", "cat": "K1", "name": "K1.07 – Unten gestuft (8×8 durchgehend)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=53 mm, h=62→44→34 mm (h_R,min=16.4 mm, A_Stirn≥1802 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 4/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.52), w_Timo=21.87 mm, TF=2.72<15.05 kg, G_W=115.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 44, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 8, "nso1": 5, "nso2": 2, "nso3": 2, "nsu1": 5, "nsu2": 2, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.08", "cat": "K1", "name": "K1.08 – Unten gestuft (weich, ≥ 22 mm)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=60 mm, h=64→38→35 mm (h_R,min=21.4 mm, A_Stirn≥2100 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.56), w_Timo=22.57 mm, TF=5.78<13.40 kg, G_W=118.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 60, "b2": 60, "b3": 60, "h1": 64, "h2": 38, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 3, "nsu1": 3, "nsu2": 4, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.09", "cat": "K1", "name": "K1.09 – Unten gestuft (Reserve S ≥ 2,15)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=50 mm, h=59→39→31 mm (h_R,min=15.8 mm, A_Stirn≥1550 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.36), w_Timo=22.18 mm, TF=6.61<28.53 kg, G_W=124.2 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 50, "b2": 50, "b3": 50, "h1": 59, "h2": 39, "h3": 31, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 5, "nso2": 4, "nso3": 2, "nsu1": 5, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K1.10", "cat": "K1", "name": "K1.10 – Unten gestuft (100-mm-Rippenraster)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=52 mm, h=62→42→39 mm (h_R,min=23.4 mm, A_Stirn≥2028 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.58), w_Timo=22.47 mm, TF=2.72<9.27 kg, G_W=113.8 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 62, "h2": 42, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.01", "cat": "K2", "name": "K2.01 – Oben gestuft (Leichtbau, TF 0,6)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=46 mm, h=62→51→39 mm (h_R,min=25.4 mm, A_Stirn≥1794 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 4/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.88), w_Timo=21.46 mm, TF=2.68<9.13 kg, G_W=108.7 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 46, "b2": 46, "b3": 46, "h1": 62, "h2": 51, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 3, "nsu1": 3, "nsu2": 2, "nsu3": 3, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.02", "cat": "K2", "name": "K2.02 – Oben gestuft (0,8/1,0, TF 0,6)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=43 mm, h=62→47→39 mm (h_R,min=23.4 mm, A_Stirn≥1677 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.46), w_Timo=21.79 mm, TF=2.70<9.15 kg, G_W=106.9 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 47, "h3": 39, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.03", "cat": "K2", "name": "K2.03 – Oben gestuft (0,8/1,0, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=56 mm, h=66→44→39 mm (h_R,min=23.4 mm, A_Stirn≥2184 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 4/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.46), w_Timo=21.10 mm, TF=5.51<8.37 kg, G_W=110.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 56, "b2": 56, "b3": 56, "h1": 66, "h2": 44, "h3": 39, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 4, "nso2": 2, "nso3": 2, "nsu1": 4, "nsu2": 2, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.04", "cat": "K2", "name": "K2.04 – Oben gestuft (asym. Haut 0,6/1,0)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=50 mm, h=62→46→38 mm (h_R,min=24.4 mm, A_Stirn≥1900 mm²), t=0.6/1.0/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.84), w_Timo=20.63 mm, TF=6.05<14.35 kg, G_W=112.9 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 50, "b2": 50, "b3": 50, "h1": 62, "h2": 46, "h3": 38, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.05", "cat": "K2", "name": "K2.05 – Oben gestuft (Steg 1,5, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=53 mm, h=62→41→37 mm (h_R,min=23.8 mm, A_Stirn≥1961 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.74), w_Timo=21.17 mm, TF=6.00<24.85 kg, G_W=117.3 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 41, "h3": 37, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 5, "nso2": 4, "nso3": 3, "nsu1": 5, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.06", "cat": "K2", "name": "K2.06 – Oben gestuft (Steg 2,0, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=59 mm, h=64→36→33 mm (h_R,min=15.4 mm, A_Stirn≥1947 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 7/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.31), w_Timo=20.48 mm, TF=5.69<44.06 kg, G_W=126.6 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 59, "b2": 59, "b3": 59, "h1": 64, "h2": 36, "h3": 33, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 2, "nso2": 5, "nso3": 2, "nsu1": 2, "nsu2": 5, "nsu3": 2, "bs1": 7, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.07", "cat": "K2", "name": "K2.07 – Oben gestuft (asym. Druckstringer)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=61 mm, h=62→42→39 mm (h_R,min=23.4 mm, A_Stirn≥2379 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/6v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.45), w_Timo=21.76 mm, TF=6.03<8.99 kg, G_W=124.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 61, "b2": 61, "b3": 61, "h1": 62, "h2": 42, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 2, "nso2": 2, "nso3": 0, "nsu1": 3, "nsu2": 4, "nsu3": 4, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.08", "cat": "K2", "name": "K2.08 – Oben gestuft (8×8 durchgehend)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=48 mm, h=63→40→34 mm (h_R,min=16.4 mm, A_Stirn≥1632 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.43), w_Timo=22.07 mm, TF=5.96<14.53 kg, G_W=116.5 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 48, "b2": 48, "b3": 48, "h1": 63, "h2": 40, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 5, "nso2": 3, "nso3": 2, "nsu1": 5, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.09", "cat": "K2", "name": "K2.09 – Oben gestuft (weich, ≥ 22 mm)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=76 mm, h=56→40→40 mm (h_R,min=24.4 mm, A_Stirn≥3040 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/5v+3/2h×8 mm (Unterkante→Oberkante, S_Rippe=0.75), w_Timo=24.59 mm, TF=6.96<12.05 kg, G_W=127.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 76, "b2": 76, "b3": 76, "h1": 56, "h2": 40, "h3": 40, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 6, "nso2": 4, "nso3": 3, "nsu1": 6, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K2.10", "cat": "K2", "name": "K2.10 – Oben gestuft (Reserve S ≥ 2,15)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=52 mm, h=65→39→33 mm (h_R,min=19.8 mm, A_Stirn≥1716 mm²), t=0.6/0.6/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/5v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.31), w_Timo=21.87 mm, TF=5.64<13.83 kg, G_W=119.3 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 65, "h2": 39, "h3": 33, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 6, "nso1": 4, "nso2": 4, "nso3": 3, "nsu1": 4, "nsu2": 4, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.01", "cat": "K3", "name": "K3.01 – Beidseitig gestuft (Leichtbau, TF 0,6)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=53 mm, h=62→40→40 mm (h_R,min=22.4 mm, A_Stirn≥2120 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4/2h×8 mm (Unterkante→Oberkante, S_Rippe=0.56), w_Timo=22.83 mm, TF=2.70<9.23 kg, G_W=114.8 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 40, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.02", "cat": "K3", "name": "K3.02 – Beidseitig gestuft (0,8/1,0, TF 0,6)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=52 mm, h=62→45→40 mm (h_R,min=26.4 mm, A_Stirn≥2080 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.87), w_Timo=21.99 mm, TF=2.70<9.21 kg, G_W=111.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 62, "h2": 45, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.03", "cat": "K3", "name": "K3.03 – Beidseitig gestuft (0,8/1,0, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=44 mm, h=62→52→39 mm (h_R,min=25.4 mm, A_Stirn≥1716 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 4/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.78), w_Timo=21.04 mm, TF=6.06<9.10 kg, G_W=105.5 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 44, "b3": 44, "h1": 62, "h2": 52, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 2, "nsu1": 3, "nsu2": 2, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.04", "cat": "K3", "name": "K3.04 – Beidseitig gestuft (Steg 1,5, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=55 mm, h=62→38→35 mm (h_R,min=21.4 mm, A_Stirn≥1925 mm²), t=0.8/0.8/1.5 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.74), w_Timo=21.77 mm, TF=6.01<24.51 kg, G_W=119.6 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 55, "b2": 55, "b3": 55, "h1": 62, "h2": 38, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.05", "cat": "K3", "name": "K3.05 – Beidseitig gestuft (Steg 2,0, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=53 mm, h=58→39→30 mm (h_R,min=16.4 mm, A_Stirn≥1590 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+4h×7 mm (Unterkante→Oberkante, S_Rippe=0.72), w_Timo=22.25 mm, TF=6.76<57.11 kg, G_W=121.9 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 58, "h2": 39, "h3": 30, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.06", "cat": "K3", "name": "K3.06 – Beidseitig gestuft (1,0-mm-Haut, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=59 mm, h=64→42→36 mm (h_R,min=22.0 mm, A_Stirn≥2124 mm²), t=1.0/1.0/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.92), w_Timo=21.15 mm, TF=5.92<14.36 kg, G_W=113.5 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 59, "b2": 59, "b3": 59, "h1": 64, "h2": 42, "h3": 36, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.07", "cat": "K3", "name": "K3.07 – Beidseitig gestuft (8×8 durchgehend)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=53 mm, h=60→40→34 mm (h_R,min=16.4 mm, A_Stirn≥1802 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.55), w_Timo=22.82 mm, TF=6.47<15.60 kg, G_W=120.7 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 60, "h2": 40, "h3": 34, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 4, "nso2": 4, "nso3": 2, "nsu1": 4, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.08", "cat": "K3", "name": "K3.08 – Beidseitig gestuft (weich, ≥ 22 mm)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=58 mm, h=50→41→34 mm (h_R,min=18.4 mm, A_Stirn≥1972 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.62), w_Timo=26.19 mm, TF=8.28<24.53 kg, G_W=133.6 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 58, "b2": 58, "b3": 58, "h1": 50, "h2": 41, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.09", "cat": "K3", "name": "K3.09 – Beidseitig gestuft (Reserve S ≥ 2,15)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=52 mm, h=64→41→39 mm (h_R,min=23.4 mm, A_Stirn≥2028 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.76), w_Timo=21.59 mm, TF=2.60<8.82 kg, G_W=118.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 64, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 4, "nso3": 2, "nsu1": 4, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K3.10", "cat": "K3", "name": "K3.10 – Beidseitig gestuft (kompakt, b ≤ 44)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=41 mm, h=62→43→34 mm (h_R,min=20.4 mm, A_Stirn≥1394 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/6v+4h×6 mm (Unterkante→Oberkante, S_Rippe=0.40), w_Timo=21.95 mm, TF=6.05<14.95 kg, G_W=114.0 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 41, "b2": 41, "b3": 41, "h1": 62, "h2": 43, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 4, "nsu1": 3, "nsu2": 3, "nsu3": 4, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.01", "cat": "K4", "name": "K4.01 – Stufen 400/550 (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/550 mm, b=56 mm, h=66→45→41 mm (h_R,min=27.4 mm, A_Stirn≥2296 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.55), w_Timo=21.33 mm, TF=2.46<8.37 kg, G_W=109.5 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 550, "b1": 56, "b2": 56, "b3": 56, "h1": 66, "h2": 45, "h3": 41, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.02", "cat": "K4", "name": "K4.02 – Stufen 400/650 (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/650 mm, b=48 mm, h=64→43→33 mm (h_R,min=19.4 mm, A_Stirn≥1584 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.43), w_Timo=21.48 mm, TF=2.53<13.29 kg, G_W=111.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 650, "b1": 48, "b2": 48, "b3": 48, "h1": 64, "h2": 43, "h3": 33, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 6, "nso1": 2, "nso2": 3, "nso3": 2, "nsu1": 2, "nsu2": 3, "nsu3": 2, "bs1": 8, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.03", "cat": "K4", "name": "K4.03 – Stufen 450/650 (unten, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=450/650 mm, b=56 mm, h=62→41→39 mm (h_R,min=23.4 mm, A_Stirn≥2184 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.59), w_Timo=21.54 mm, TF=6.15<9.61 kg, G_W=113.6 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 450, "x_S2": 650, "b1": 56, "b2": 56, "b3": 56, "h1": 62, "h2": 41, "h3": 39, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 5, "nso2": 3, "nso3": 2, "nsu1": 5, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.04", "cat": "K4", "name": "K4.04 – Stufen 500/650 (unten, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Stufen x=500/650 mm, b=43 mm, h=62→37→33 mm (h_R,min=19.4 mm, A_Stirn≥1419 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.53), w_Timo=20.69 mm, TF=6.10<14.53 kg, G_W=112.0 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 500, "x_S2": 650, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 37, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.05", "cat": "K4", "name": "K4.05 – Stufen 400/550 (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/550 mm, b=56 mm, h=60→45→41 mm (h_R,min=27.4 mm, A_Stirn≥2296 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.69), w_Timo=22.46 mm, TF=6.48<9.83 kg, G_W=114.7 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 550, "b1": 56, "b2": 56, "b3": 56, "h1": 60, "h2": 45, "h3": 41, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.06", "cat": "K4", "name": "K4.06 – Stufen 450/650 (beidseitig, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=450/650 mm, b=62 mm, h=59→36→33 mm (h_R,min=17.4 mm, A_Stirn≥2046 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.61), w_Timo=23.06 mm, TF=6.63<16.18 kg, G_W=125.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 450, "x_S2": 650, "b1": 62, "b2": 62, "b3": 62, "h1": 59, "h2": 36, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.07", "cat": "K4", "name": "K4.07 – Testfeld 0,6 mm (frühes Beulen, Steg 1,2)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=43 mm, h=62→41→35 mm (h_R,min=19.4 mm, A_Stirn≥1505 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/5v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.32), w_Timo=22.11 mm, TF=2.70<14.53 kg, G_W=115.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 41, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.08", "cat": "K4", "name": "K4.08 – Testfeld 0,8 mm (mittleres Beulen, Steg 1,5)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=53 mm, h=70→38→31 mm (h_R,min=15.4 mm, A_Stirn≥1643 mm²), t=0.8/0.8/1.5 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.48), w_Timo=20.82 mm, TF=4.89<18.62 kg, G_W=114.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 70, "h2": 38, "h3": 31, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.09", "cat": "K4", "name": "K4.09 – Testfeld 1,0 mm (spätes Beulen 8,5 kg, Steg 1,2)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=52 mm, h=72→42→33 mm (h_R,min=19.4 mm, A_Stirn≥1716 mm²), t=0.8/0.8/1.2 mm (TF 1.0 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.46), w_Timo=20.19 mm, TF=8.53<10.17 kg, G_W=106.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 72, "h2": 42, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 40, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 1.0, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K4.10", "cat": "K4", "name": "K4.10 – Verstärkte Stufenrippen (4× Vertikalsteifen, t_R 2,5)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=44 mm, h=62→41→33 mm (h_R,min=19.4 mm, A_Stirn≥1452 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/4v+3h×6 mm (Unterkante→Oberkante, S_Rippe=0.41), w_Timo=22.53 mm, TF=6.06<14.46 kg, G_W=110.6 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 44, "b3": 44, "h1": 62, "h2": 41, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.5, "f_Loch": 50, "n_vert": 4, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.01", "cat": "K5", "name": "K5.01 – Höhe + Breite gestuft (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=53→51→44 mm, h=62→41→39 mm (h_R,min=23.8 mm, A_Stirn≥1716 mm²), t=0.6/0.6/1.0 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.46), w_Timo=23.17 mm, TF=2.65<8.95 kg, G_W=113.1 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 51, "b3": 44, "h1": 62, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.02", "cat": "K5", "name": "K5.02 – Höhe + Breite gestuft (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=49→42→39 mm, h=61→44→40 mm (h_R,min=24.4 mm, A_Stirn≥1560 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.63), w_Timo=22.08 mm, TF=6.29<9.48 kg, G_W=111.4 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 49, "b2": 42, "b3": 39, "h1": 61, "h2": 44, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.03", "cat": "K5", "name": "K5.03 – Höhe + Breite gestuft (beidseitig, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=44→42→29 mm, h=61→46→38 mm (h_R,min=24.4 mm, A_Stirn≥1102 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/3v+4h×6 mm (Unterkante→Oberkante, S_Rippe=0.50), w_Timo=21.19 mm, TF=6.26<15.53 kg, G_W=102.9 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 42, "b3": 29, "h1": 61, "h2": 46, "h3": 38, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 4, "nso3": 1, "nsu1": 4, "nsu2": 4, "nsu3": 1, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.04", "cat": "K5", "name": "K5.04 – Maximale Schubsicherheit (S_Steg 2,03, Steg 2,0, TF 0,9)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=78 mm, h=64→34→31 mm (h_R,min=17.8 mm, A_Stirn≥2418 mm²), t=0.6/0.6/2.0 mm (TF 0.9 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 7/6v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.57), w_Timo=21.83 mm, TF=8.14<48.66 kg, G_W=142.8 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 78, "b2": 78, "b3": 78, "h1": 64, "h2": 34, "h3": 31, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 40, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 2.0, "t_st_tf": 0.9, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 5, "nso3": 4, "nsu1": 4, "nsu2": 5, "nsu3": 4, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.05", "cat": "K5", "name": "K5.05 – Breite Bauweise (b ≥ 60, beidseitig)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=66 mm, h=66→39→33 mm (h_R,min=17.0 mm, A_Stirn≥2178 mm²), t=1.0/1.0/1.2 mm (TF 0.6 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/4v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.75), w_Timo=22.21 mm, TF=2.50<13.24 kg, G_W=116.7 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 66, "b2": 66, "b3": 66, "h1": 66, "h2": 39, "h3": 33, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.06", "cat": "K5", "name": "K5.06 – 1,0-mm-Einheitsbau (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Stufen x=400/600 mm, b=43 mm, h=65→41→39 mm (h_R,min=25.0 mm, A_Stirn≥1677 mm²), t=1.0/1.0/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 6/3v+3h×6 mm (Unterkante→Oberkante, S_Rippe=0.34), w_Timo=21.84 mm, TF=5.66<8.37 kg, G_W=104.4 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 65, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 1, "nsu1": 2, "nsu2": 4, "nsu3": 1, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.07", "cat": "K5", "name": "K5.07 – Hohe Festigkeitsreserve (S ≥ 2,25, unten)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=56 mm, h=64→38→33 mm (h_R,min=19.0 mm, A_Stirn≥1848 mm²), t=1.0/1.0/1.2 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 7/4v+3h×7 mm (Unterkante→Oberkante, S_Rippe=0.44), w_Timo=21.23 mm, TF=5.98<15.15 kg, G_W=125.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 56, "b2": 56, "b3": 56, "h1": 64, "h2": 38, "h3": 33, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 5, "nso3": 2, "nsu1": 3, "nsu2": 5, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.08", "cat": "K5", "name": "K5.08 – Große Durchbiegung (w ≥ 23 mm, beidseitig)", "note": "Beidseitig symmetrisch gestuft, Stufen x=400/600 mm, b=74 mm, h=54→41→39 mm (h_R,min=21.4 mm, A_Stirn≥2886 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Spitze b_s3=6 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/5v+4h×8 mm (Unterkante→Oberkante, S_Rippe=0.58), w_Timo=25.00 mm, TF=7.26<12.83 kg, G_W=138.2 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 74, "b2": 74, "b3": 74, "h1": 54, "h2": 41, "h3": 39, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 3, "nso2": 3, "nso3": 3, "nsu1": 3, "nsu2": 3, "nsu3": 3, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.09", "cat": "K5", "name": "K5.09 – Wenige Rippen (1+0+0, 8×8-Stringer, unten)", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=66 mm, h=56→46→33 mm (h_R,min=15.8 mm, A_Stirn≥2178 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Spitze b_s3=8 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 7/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=1.08), w_Timo=20.47 mm, TF=6.76<32.84 kg, G_W=169.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 66, "b2": 66, "b3": 66, "h1": 56, "h2": 46, "h3": 33, "n_vor": 1, "n_rib2": 0, "n_rib3": 0, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 4, "nso2": 5, "nso3": 3, "nsu1": 4, "nsu2": 5, "nsu3": 3, "bs1": 8, "bs2": 8, "bs3": 8, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}, {"code": "K5.10", "cat": "K5", "name": "K5.10 – Referenz Thore-Geometrie [h_R3 < 15, Stegschub prüfen]", "note": "Unten gestuft (Oberseite glatt), Stufen x=400/600 mm, b=52 mm, h=80→35→23 mm (h_R,min=5.0 mm, A_Stirn≥1196 mm²), t=1.0/1.0/1.0 mm (TF 0.6 mm), Spitze b_s3=8 mm, Stringer bündig an Stufenrippen + Schubfeld-Rahmen 5/5v+3h×8 mm (Unterkante→Oberkante, S_Rippe=0.36), w_Timo=24.90 mm, TF=2.00<6.60 kg, G_W=139.5 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 80, "h2": 35, "h3": 23, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 0, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 8, "nso1": 2, "nso2": 3, "nso3": 3, "nsu1": 2, "nsu2": 3, "nsu3": 3, "bs1": 8, "bs2": 8, "bs3": 8, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0}}];
+const PRESETS = [{"code": "K1.01", "cat": "K1", "name": "K1.01 – Unten gestuft (Leichtbau, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 4.6 mm, Stufen x=400/600 mm, b=61 mm, h=72→41→41 mm (h_R,min=27.8 mm, A_Stirn≥2501 mm²), t=0.6/0.6/1.0 mm (TF 0.6 mm), Rahmen 6/5v+3/2h×8 mm (S_Rippe=0.62), w_Timo=21.28 mm, TF=2.12<6.96 kg, G_W=109.1 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 61, "b2": 61, "b3": 61, "h1": 72, "h2": 41, "h3": 41, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 3, "nsu1": 3, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.02", "cat": "K1", "name": "K1.02 – Unten gestuft (Leichtbau Durchlauf-OG, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Durchlauf-OG 8×8+3→2→0×6 (Steg ≥ 6.5 mm), Stufen x=400/600 mm, b=62 mm, h=66→44→40 mm (h_R,min=24.6 mm, A_Stirn≥2480 mm²), t=0.6/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.75), w_Timo=21.38 mm, TF=2.43<7.87 kg, G_W=108.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "b1": 62, "b2": 62, "b3": 62, "h1": 66, "h2": 44, "h3": 40, "t_ho": 0.6, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 0, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "be_o_durch": 8, "bs_o_durch": 6}}, {"code": "K1.03", "cat": "K1", "name": "K1.03 – Unten gestuft (Durchlauf-Obergurt, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Durchlauf-OG 8×8+2→2→0×7 (Steg ≥ 7.0 mm), Stufen x=400/600 mm, b=60 mm, h=67→46→40 mm (h_R,min=24.4 mm, A_Stirn≥2400 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.78), w_Timo=20.32 mm, TF=5.34<7.71 kg, G_W=109.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "b1": 60, "b2": 60, "b3": 60, "h1": 67, "h2": 46, "h3": 40, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 2, "nso3": 0, "nsu1": 2, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "be_o_durch": 8, "bs_o_durch": 7}}, {"code": "K1.04", "cat": "K1", "name": "K1.04 – Unten gestuft (Steg 1,5, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 0.6 mm, Stufen x=400/600 mm, b=46 mm, h=61→38→34 mm (h_R,min=16.8 mm, A_Stirn≥1564 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Rahmen 6/4v+3h×6 mm (S_Rippe=0.22), w_Timo=21.99 mm, TF=6.10<25.77 kg, G_W=120.0 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 46, "b2": 46, "b3": 46, "h1": 61, "h2": 38, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.05", "cat": "K1", "name": "K1.05 – Unten gestuft (Steg 2,0, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.6 mm, Stufen x=400/600 mm, b=55 mm, h=62→38→29 mm (h_R,min=15.4 mm, A_Stirn≥1595 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Rahmen 6/4v+3h×8 mm (S_Rippe=0.57), w_Timo=21.59 mm, TF=6.02<47.56 kg, G_W=121.2 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 55, "b2": 55, "b3": 55, "h1": 62, "h2": 38, "h3": 29, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.06", "cat": "K1", "name": "K1.06 – Unten gestuft (Komfort 9mm-Steg & Reserve, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Durchlauf-OG 8×8+2→2→0×8 (Steg ≥ 9.3 mm), Stufen x=400/600 mm, b=62 mm, h=63→48→42 mm (h_R,min=26.2 mm, A_Stirn≥2604 mm²), t=0.8/1.0/1.0 mm (TF 0.8 mm), Rahmen 4/4v+3h×8 mm (S_Rippe=0.99), w_Timo=20.31 mm, TF=5.96<8.88 kg, G_W=116.0 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "b1": 62, "b2": 62, "b3": 62, "h1": 63, "h2": 48, "h3": 42, "t_ho": 0.8, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 2, "nso3": 0, "nsu1": 2, "nsu2": 2, "nsu3": 2, "bs1": 8, "bs2": 6, "bs3": 6, "be_o_durch": 8, "bs_o_durch": 8}}, {"code": "K1.07", "cat": "K1", "name": "K1.07 – Unten gestuft (8×8 durchgehend)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 1.6 mm, Stufen x=400/600 mm, b=53 mm, h=62→44→34 mm (h_R,min=16.4 mm, A_Stirn≥1802 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Rahmen 4/4v+3h×8 mm (S_Rippe=0.52), w_Timo=21.87 mm, TF=2.72<15.05 kg, G_W=115.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 44, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 8, "nso1": 5, "nso2": 2, "nso3": 2, "nsu1": 5, "nsu2": 2, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.08", "cat": "K1", "name": "K1.08 – Unten gestuft (weich, ≥ 22 mm)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 3.9 mm, Stufen x=400/600 mm, b=60 mm, h=64→38→35 mm (h_R,min=21.4 mm, A_Stirn≥2100 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 6/5v+3h×8 mm (S_Rippe=0.56), w_Timo=22.57 mm, TF=5.78<13.40 kg, G_W=118.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 60, "b2": 60, "b3": 60, "h1": 64, "h2": 38, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 3, "nsu1": 3, "nsu2": 4, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.09", "cat": "K1", "name": "K1.09 – Unten gestuft (Reserve S ≥ 2,15)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 0.2 mm, Stufen x=400/600 mm, b=50 mm, h=59→39→31 mm (h_R,min=15.8 mm, A_Stirn≥1550 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Rahmen 6/4v+3h×7 mm (S_Rippe=0.36), w_Timo=22.18 mm, TF=6.61<28.53 kg, G_W=124.2 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 50, "b2": 50, "b3": 50, "h1": 59, "h2": 39, "h3": 31, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 5, "nso2": 4, "nso3": 2, "nsu1": 5, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K1.10", "cat": "K1", "name": "K1.10 – Unten gestuft (100-mm-Rippenraster)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.0 mm, Stufen x=400/600 mm, b=52 mm, h=62→42→39 mm (h_R,min=23.4 mm, A_Stirn≥2028 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.58), w_Timo=22.47 mm, TF=2.72<9.27 kg, G_W=113.8 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 62, "h2": 42, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.01", "cat": "K2", "name": "K2.01 – Oben gestuft (Leichtbau, TF 0,6)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 1.8 mm, Stufen x=400/600 mm, b=46 mm, h=62→51→39 mm (h_R,min=25.4 mm, A_Stirn≥1794 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 4/5v+3h×8 mm (S_Rippe=0.88), w_Timo=21.46 mm, TF=2.68<9.13 kg, G_W=108.7 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 46, "b2": 46, "b3": 46, "h1": 62, "h2": 51, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 3, "nsu1": 3, "nsu2": 2, "nsu3": 3, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.02", "cat": "K2", "name": "K2.02 – Oben gestuft (0,8/1,0, TF 0,6)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 0.2 mm, Stufen x=400/600 mm, b=43 mm, h=62→47→39 mm (h_R,min=23.4 mm, A_Stirn≥1677 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/4v+3h×7 mm (S_Rippe=0.46), w_Timo=21.79 mm, TF=2.70<9.15 kg, G_W=106.9 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 47, "h3": 39, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.03", "cat": "K2", "name": "K2.03 – Oben gestuft (0,8/1,0, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 3.6 mm, Stufen x=400/600 mm, b=56 mm, h=66→44→39 mm (h_R,min=23.4 mm, A_Stirn≥2184 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 4/4v+3h×8 mm (S_Rippe=0.46), w_Timo=21.10 mm, TF=5.51<8.37 kg, G_W=110.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 56, "b2": 56, "b3": 56, "h1": 66, "h2": 44, "h3": 39, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 4, "nso2": 2, "nso3": 2, "nsu1": 4, "nsu2": 2, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.04", "cat": "K2", "name": "K2.04 – Oben gestuft (asym. Haut 0,6/1,0)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 2.7 mm, Stufen x=400/600 mm, b=50 mm, h=62→46→38 mm (h_R,min=24.4 mm, A_Stirn≥1900 mm²), t=0.6/1.0/1.2 mm (TF 0.8 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.84), w_Timo=20.63 mm, TF=6.05<14.35 kg, G_W=112.9 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 50, "b2": 50, "b3": 50, "h1": 62, "h2": 46, "h3": 38, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.05", "cat": "K2", "name": "K2.05 – Oben gestuft (Steg 1,5, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 1.5 mm, Stufen x=400/600 mm, b=53 mm, h=62→41→37 mm (h_R,min=23.8 mm, A_Stirn≥1961 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Rahmen 6/5v+3h×8 mm (S_Rippe=0.74), w_Timo=21.17 mm, TF=6.00<24.85 kg, G_W=117.3 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 41, "h3": 37, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 5, "nso2": 4, "nso3": 3, "nsu1": 5, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.06", "cat": "K2", "name": "K2.06 – Oben gestuft (Steg 2,0, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 2.3 mm, Stufen x=400/600 mm, b=59 mm, h=64→36→33 mm (h_R,min=15.4 mm, A_Stirn≥1947 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Rahmen 7/4v+3h×7 mm (S_Rippe=0.31), w_Timo=20.48 mm, TF=5.69<44.06 kg, G_W=126.6 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 59, "b2": 59, "b3": 59, "h1": 64, "h2": 36, "h3": 33, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 2, "nso2": 5, "nso3": 2, "nsu1": 2, "nsu2": 5, "nsu3": 2, "bs1": 7, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.07", "cat": "K2", "name": "K2.07 – Oben gestuft (asym. Druckstringer)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 3.8 mm, Stufen x=400/600 mm, b=61 mm, h=62→42→39 mm (h_R,min=23.4 mm, A_Stirn≥2379 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 6/6v+3h×8 mm (S_Rippe=0.45), w_Timo=21.76 mm, TF=6.03<8.99 kg, G_W=124.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 61, "b2": 61, "b3": 61, "h1": 62, "h2": 42, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 2, "nso2": 2, "nso3": 0, "nsu1": 3, "nsu2": 4, "nsu3": 4, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.08", "cat": "K2", "name": "K2.08 – Oben gestuft (8×8 durchgehend)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 0.8 mm, Stufen x=400/600 mm, b=48 mm, h=63→40→34 mm (h_R,min=16.4 mm, A_Stirn≥1632 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.43), w_Timo=22.07 mm, TF=5.96<14.53 kg, G_W=116.5 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 48, "b2": 48, "b3": 48, "h1": 63, "h2": 40, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 5, "nso2": 3, "nso3": 2, "nsu1": 5, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.09", "cat": "K2", "name": "K2.09 – Oben gestuft (weich, ≥ 22 mm)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 4.0 mm, Stufen x=400/600 mm, b=76 mm, h=56→40→40 mm (h_R,min=24.4 mm, A_Stirn≥3040 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 6/5v+3/2h×8 mm (S_Rippe=0.75), w_Timo=24.59 mm, TF=6.96<12.05 kg, G_W=127.1 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 76, "b2": 76, "b3": 76, "h1": 56, "h2": 40, "h3": 40, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 6, "nso2": 4, "nso3": 3, "nsu1": 6, "nsu2": 4, "nsu3": 3, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K2.10", "cat": "K2", "name": "K2.10 – Oben gestuft (Reserve S ≥ 2,15)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 1.9 mm, Stufen x=400/600 mm, b=52 mm, h=65→39→33 mm (h_R,min=19.8 mm, A_Stirn≥1716 mm²), t=0.6/0.6/1.2 mm (TF 0.8 mm), Rahmen 6/5v+3h×7 mm (S_Rippe=0.31), w_Timo=21.87 mm, TF=5.64<13.83 kg, G_W=119.3 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 65, "h2": 39, "h3": 33, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 6, "nso1": 4, "nso2": 4, "nso3": 3, "nsu1": 4, "nsu2": 4, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.01", "cat": "K3", "name": "K3.01 – Beidseitig gestuft (Leichtbau, TF 0,6)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 3.5 mm, Stufen x=400/600 mm, b=53 mm, h=62→40→40 mm (h_R,min=22.4 mm, A_Stirn≥2120 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/4v+4/2h×8 mm (S_Rippe=0.56), w_Timo=22.83 mm, TF=2.70<9.23 kg, G_W=114.8 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 62, "h2": 40, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.02", "cat": "K3", "name": "K3.02 – Beidseitig gestuft (0,8/1,0, TF 0,6)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 3.2 mm, Stufen x=400/600 mm, b=52 mm, h=62→45→40 mm (h_R,min=26.4 mm, A_Stirn≥2080 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/4v+4h×8 mm (S_Rippe=0.87), w_Timo=21.99 mm, TF=2.70<9.21 kg, G_W=111.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 62, "h2": 45, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.03", "cat": "K3", "name": "K3.03 – Beidseitig gestuft (0,8/1,0, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 1.2 mm, Stufen x=400/600 mm, b=44 mm, h=62→52→39 mm (h_R,min=25.4 mm, A_Stirn≥1716 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 4/4v+4h×8 mm (S_Rippe=0.78), w_Timo=21.04 mm, TF=6.06<9.10 kg, G_W=105.5 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 44, "b3": 44, "h1": 62, "h2": 52, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 2, "nso3": 2, "nsu1": 3, "nsu2": 2, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.04", "cat": "K3", "name": "K3.04 – Beidseitig gestuft (Steg 1,5, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 2.8 mm, Stufen x=400/600 mm, b=55 mm, h=62→38→35 mm (h_R,min=21.4 mm, A_Stirn≥1925 mm²), t=0.8/0.8/1.5 mm (TF 0.8 mm), Rahmen 6/4v+4h×8 mm (S_Rippe=0.74), w_Timo=21.77 mm, TF=6.01<24.51 kg, G_W=119.6 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 55, "b2": 55, "b3": 55, "h1": 62, "h2": 38, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.05", "cat": "K3", "name": "K3.05 – Beidseitig gestuft (Steg 2,0, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 2.6 mm, Stufen x=400/600 mm, b=53 mm, h=58→39→30 mm (h_R,min=16.4 mm, A_Stirn≥1590 mm²), t=0.8/0.8/2.0 mm (TF 0.8 mm), Rahmen 6/4v+4h×7 mm (S_Rippe=0.72), w_Timo=22.25 mm, TF=6.76<57.11 kg, G_W=121.9 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 58, "h2": 39, "h3": 30, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 2.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.06", "cat": "K3", "name": "K3.06 – Beidseitig gestuft (1,0-mm-Haut, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 4.1 mm, Stufen x=400/600 mm, b=59 mm, h=64→42→36 mm (h_R,min=22.0 mm, A_Stirn≥2124 mm²), t=1.0/1.0/1.2 mm (TF 0.8 mm), Rahmen 5/4v+4h×8 mm (S_Rippe=0.92), w_Timo=21.15 mm, TF=5.92<14.36 kg, G_W=113.5 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 59, "b2": 59, "b3": 59, "h1": 64, "h2": 42, "h3": 36, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.07", "cat": "K3", "name": "K3.07 – Beidseitig gestuft (8×8 durchgehend)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 2.1 mm, Stufen x=400/600 mm, b=53 mm, h=60→40→34 mm (h_R,min=16.4 mm, A_Stirn≥1802 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 6/4v+4h×8 mm (S_Rippe=0.55), w_Timo=22.82 mm, TF=6.47<15.60 kg, G_W=120.7 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 60, "h2": 40, "h3": 34, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 4, "nso2": 4, "nso3": 2, "nsu1": 4, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.08", "cat": "K3", "name": "K3.08 – Beidseitig gestuft (weich, ≥ 22 mm)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 1.5 mm, Stufen x=400/600 mm, b=58 mm, h=50→41→34 mm (h_R,min=18.4 mm, A_Stirn≥1972 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 5/4v+4h×8 mm (S_Rippe=0.62), w_Timo=26.19 mm, TF=8.28<24.53 kg, G_W=133.6 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 58, "b2": 58, "b3": 58, "h1": 50, "h2": 41, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.09", "cat": "K3", "name": "K3.09 – Beidseitig gestuft (Reserve S ≥ 2,15)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 2.0 mm, Stufen x=400/600 mm, b=52 mm, h=64→41→39 mm (h_R,min=23.4 mm, A_Stirn≥2028 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 6/4v+4h×8 mm (S_Rippe=0.76), w_Timo=21.59 mm, TF=2.60<8.82 kg, G_W=118.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 64, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 4, "nso3": 2, "nsu1": 4, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K3.10", "cat": "K3", "name": "K3.10 – Beidseitig gestuft (kompakt, b ≤ 44)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 0.4 mm, Stufen x=400/600 mm, b=41 mm, h=62→43→34 mm (h_R,min=20.4 mm, A_Stirn≥1394 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 5/6v+4h×6 mm (S_Rippe=0.40), w_Timo=21.95 mm, TF=6.05<14.95 kg, G_W=114.0 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 41, "b2": 41, "b3": 41, "h1": 62, "h2": 43, "h3": 34, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 3, "nso3": 4, "nsu1": 3, "nsu2": 3, "nsu3": 4, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.01", "cat": "K4", "name": "K4.01 – Stufen 400/550 (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 3.6 mm, Stufen x=400/550 mm, b=56 mm, h=66→45→41 mm (h_R,min=27.4 mm, A_Stirn≥2296 mm²), t=0.8/0.8/1.0 mm (TF 0.6 mm), Rahmen 5/5v+3h×8 mm (S_Rippe=0.55), w_Timo=21.33 mm, TF=2.46<8.37 kg, G_W=109.5 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 550, "b1": 56, "b2": 56, "b3": 56, "h1": 66, "h2": 45, "h3": 41, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.02", "cat": "K4", "name": "K4.02 – Stufen 400/650 (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 3.7 mm, Stufen x=400/650 mm, b=48 mm, h=64→43→33 mm (h_R,min=19.4 mm, A_Stirn≥1584 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.43), w_Timo=21.48 mm, TF=2.53<13.29 kg, G_W=111.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 650, "b1": 48, "b2": 48, "b3": 48, "h1": 64, "h2": 43, "h3": 33, "n_vor": 2, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 6, "nso1": 2, "nso2": 3, "nso3": 2, "nsu1": 2, "nsu2": 3, "nsu3": 2, "bs1": 8, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.03", "cat": "K4", "name": "K4.03 – Stufen 450/650 (unten, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.2 mm, Stufen x=450/650 mm, b=56 mm, h=62→41→39 mm (h_R,min=23.4 mm, A_Stirn≥2184 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.59), w_Timo=21.54 mm, TF=6.15<9.61 kg, G_W=113.6 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 450, "x_S2": 650, "b1": 56, "b2": 56, "b3": 56, "h1": 62, "h2": 41, "h3": 39, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 5, "nso2": 3, "nso3": 2, "nsu1": 5, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.04", "cat": "K4", "name": "K4.04 – Stufen 500/650 (unten, TF 0,8)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 0.1 mm, Stufen x=500/650 mm, b=43 mm, h=62→37→33 mm (h_R,min=19.4 mm, A_Stirn≥1419 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 5/4v+3h×7 mm (S_Rippe=0.53), w_Timo=20.69 mm, TF=6.10<14.53 kg, G_W=112.0 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 500, "x_S2": 650, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 37, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.05", "cat": "K4", "name": "K4.05 – Stufen 400/550 (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 2.8 mm, Stufen x=400/550 mm, b=56 mm, h=60→45→41 mm (h_R,min=27.4 mm, A_Stirn≥2296 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 5/5v+3h×8 mm (S_Rippe=0.69), w_Timo=22.46 mm, TF=6.48<9.83 kg, G_W=114.7 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 550, "b1": 56, "b2": 56, "b3": 56, "h1": 60, "h2": 45, "h3": 41, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.06", "cat": "K4", "name": "K4.06 – Stufen 450/650 (beidseitig, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 5.7 mm, Stufen x=450/650 mm, b=62 mm, h=59→36→33 mm (h_R,min=17.4 mm, A_Stirn≥2046 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 5/4v+4h×8 mm (S_Rippe=0.61), w_Timo=23.06 mm, TF=6.63<16.18 kg, G_W=125.1 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 450, "x_S2": 650, "b1": 62, "b2": 62, "b3": 62, "h1": 59, "h2": 36, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.07", "cat": "K4", "name": "K4.07 – Testfeld 0,6 mm (frühes Beulen, Steg 1,2)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 0.1 mm, Stufen x=400/600 mm, b=43 mm, h=62→41→35 mm (h_R,min=19.4 mm, A_Stirn≥1505 mm²), t=0.8/0.8/1.2 mm (TF 0.6 mm), Rahmen 5/5v+3h×7 mm (S_Rippe=0.32), w_Timo=22.11 mm, TF=2.70<14.53 kg, G_W=115.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 62, "h2": 41, "h3": 35, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 3, "nsu1": 4, "nsu2": 3, "nsu3": 3, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.08", "cat": "K4", "name": "K4.08 – Testfeld 0,8 mm (mittleres Beulen, Steg 1,5)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.4 mm, Stufen x=400/600 mm, b=53 mm, h=70→38→31 mm (h_R,min=15.4 mm, A_Stirn≥1643 mm²), t=0.8/0.8/1.5 mm (TF 0.8 mm), Rahmen 6/4v+3h×8 mm (S_Rippe=0.48), w_Timo=20.82 mm, TF=4.89<18.62 kg, G_W=114.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 53, "b3": 53, "h1": 70, "h2": 38, "h3": 31, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.09", "cat": "K4", "name": "K4.09 – Testfeld 1,0 mm (spätes Beulen 8,5 kg, Steg 1,2)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.7 mm, Stufen x=400/600 mm, b=52 mm, h=72→42→33 mm (h_R,min=19.4 mm, A_Stirn≥1716 mm²), t=0.8/0.8/1.2 mm (TF 1.0 mm), Rahmen 6/4v+3h×7 mm (S_Rippe=0.46), w_Timo=20.19 mm, TF=8.53<10.17 kg, G_W=106.4 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 72, "h2": 42, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 40, "n_vert": 2, "b_vert": 7.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 1.0, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 2, "nsu1": 2, "nsu2": 4, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K4.10", "cat": "K4", "name": "K4.10 – Verstärkte Stufenrippen (4× Vertikalsteifen, t_R 2,5)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 1.1 mm, Stufen x=400/600 mm, b=44 mm, h=62→41→33 mm (h_R,min=19.4 mm, A_Stirn≥1452 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 6/4v+3h×6 mm (S_Rippe=0.41), w_Timo=22.53 mm, TF=6.06<14.46 kg, G_W=110.6 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 44, "b3": 44, "h1": 62, "h2": 41, "h3": 33, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.5, "f_Loch": 50, "n_vert": 4, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 3, "nso2": 4, "nso3": 2, "nsu1": 3, "nsu2": 4, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.01", "cat": "K5", "name": "K5.01 – Höhe + Breite gestuft (unten, TF 0,6)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 3.5 mm, Stufen x=400/600 mm, b=53→51→44 mm, h=62→41→39 mm (h_R,min=23.8 mm, A_Stirn≥1716 mm²), t=0.6/0.6/1.0 mm (TF 0.6 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.46), w_Timo=23.17 mm, TF=2.65<8.95 kg, G_W=113.1 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 53, "b2": 51, "b3": 44, "h1": 62, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.02", "cat": "K5", "name": "K5.02 – Höhe + Breite gestuft (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 1.4 mm, Stufen x=400/600 mm, b=49→42→39 mm, h=61→44→40 mm (h_R,min=24.4 mm, A_Stirn≥1560 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 5/4v+3h×8 mm (S_Rippe=0.63), w_Timo=22.08 mm, TF=6.29<9.48 kg, G_W=111.4 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 49, "b2": 42, "b3": 39, "h1": 61, "h2": 44, "h3": 40, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 7, "nso1": 4, "nso2": 3, "nso3": 2, "nsu1": 4, "nsu2": 3, "nsu3": 2, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.03", "cat": "K5", "name": "K5.03 – Höhe + Breite gestuft (beidseitig, TF 0,8)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 0.3 mm, Stufen x=400/600 mm, b=44→42→29 mm, h=61→46→38 mm (h_R,min=24.4 mm, A_Stirn≥1102 mm²), t=0.8/0.8/1.2 mm (TF 0.8 mm), Rahmen 6/3v+4h×6 mm (S_Rippe=0.50), w_Timo=21.19 mm, TF=6.26<15.53 kg, G_W=102.9 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 44, "b2": 42, "b3": 29, "h1": 61, "h2": 46, "h3": 38, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 4, "nso2": 4, "nso3": 1, "nsu1": 4, "nsu2": 4, "nsu3": 1, "bs1": 6, "bs2": 5, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.04", "cat": "K5", "name": "K5.04 – Maximale Schubsicherheit (S_Steg 2,03, Steg 2,0, TF 0,9)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 5.0 mm, Stufen x=400/600 mm, b=78 mm, h=64→34→31 mm (h_R,min=17.8 mm, A_Stirn≥2418 mm²), t=0.6/0.6/2.0 mm (TF 0.9 mm), Rahmen 7/6v+3h×8 mm (S_Rippe=0.57), w_Timo=21.83 mm, TF=8.14<48.66 kg, G_W=142.8 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 78, "b2": 78, "b3": 78, "h1": 64, "h2": 34, "h3": 31, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 40, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 2.0, "t_st_tf": 0.9, "be1": 8, "be2": 7, "be3": 6, "nso1": 4, "nso2": 5, "nso3": 4, "nsu1": 4, "nsu2": 5, "nsu3": 4, "bs1": 6, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.05", "cat": "K5", "name": "K5.05 – Breite Bauweise (b ≥ 60, beidseitig)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 7.9 mm, Stufen x=400/600 mm, b=66 mm, h=66→39→33 mm (h_R,min=17.0 mm, A_Stirn≥2178 mm²), t=1.0/1.0/1.2 mm (TF 0.6 mm), Rahmen 5/4v+4h×8 mm (S_Rippe=0.75), w_Timo=22.21 mm, TF=2.50<13.24 kg, G_W=116.7 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 66, "b2": 66, "b3": 66, "h1": 66, "h2": 39, "h3": 33, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.6, "be1": 8, "be2": 7, "be3": 7, "nso1": 3, "nso2": 3, "nso3": 2, "nsu1": 3, "nsu2": 3, "nsu3": 2, "bs1": 5, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.06", "cat": "K5", "name": "K5.06 – 1,0-mm-Einheitsbau (oben, TF 0,8)", "note": "Oben gestuft (Unterseite glatt), Steg ≥ 1.0 mm, Stufen x=400/600 mm, b=43 mm, h=65→41→39 mm (h_R,min=25.0 mm, A_Stirn≥1677 mm²), t=1.0/1.0/1.0 mm (TF 0.8 mm), Rahmen 6/3v+3h×6 mm (S_Rippe=0.34), w_Timo=21.84 mm, TF=5.66<8.37 kg, G_W=104.4 g.", "p": {"L": 800, "stufen_dir": "oben", "x_S1": 400, "x_S2": 600, "b1": 43, "b2": 43, "b3": 43, "h1": 65, "h2": 41, "h3": 39, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 6.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 6, "be3": 6, "nso1": 2, "nso2": 4, "nso3": 1, "nsu1": 2, "nsu2": 4, "nsu3": 1, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.07", "cat": "K5", "name": "K5.07 – Hohe Festigkeitsreserve (S ≥ 2,25, unten)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 1.6 mm, Stufen x=400/600 mm, b=56 mm, h=64→38→33 mm (h_R,min=19.0 mm, A_Stirn≥1848 mm²), t=1.0/1.0/1.2 mm (TF 0.8 mm), Rahmen 7/4v+3h×7 mm (S_Rippe=0.44), w_Timo=21.23 mm, TF=5.98<15.15 kg, G_W=125.3 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 56, "b2": 56, "b3": 56, "h1": 64, "h2": 38, "h3": 33, "n_vor": 3, "n_rib2": 2, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 7.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.2, "t_st_tf": 0.8, "be1": 8, "be2": 7, "be3": 6, "nso1": 3, "nso2": 5, "nso3": 2, "nsu1": 3, "nsu2": 5, "nsu3": 2, "bs1": 7, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.08", "cat": "K5", "name": "K5.08 – Große Durchbiegung (w ≥ 23 mm, beidseitig)", "note": "Beidseitig symmetrisch gestuft, Steg ≥ 8.0 mm, Stufen x=400/600 mm, b=74 mm, h=54→41→39 mm (h_R,min=21.4 mm, A_Stirn≥2886 mm²), t=0.8/0.8/1.0 mm (TF 0.8 mm), Rahmen 5/5v+4h×8 mm (S_Rippe=0.58), w_Timo=25.00 mm, TF=7.26<12.83 kg, G_W=138.2 g.", "p": {"L": 800, "stufen_dir": "beide", "x_S1": 400, "x_S2": 600, "b1": 74, "b2": 74, "b3": 74, "h1": 54, "h2": 41, "h3": 39, "n_vor": 3, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.8, "t_hu": 0.8, "t_st": 1.0, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 3, "nso2": 3, "nso3": 3, "nsu1": 3, "nsu2": 3, "nsu3": 3, "bs1": 8, "bs2": 6, "bs3": 6, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.09", "cat": "K5", "name": "K5.09 – Wenige Rippen (1+0+0, 8×8-Stringer, unten)", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 1.2 mm, Stufen x=400/600 mm, b=66 mm, h=56→46→33 mm (h_R,min=15.8 mm, A_Stirn≥2178 mm²), t=0.6/0.6/1.5 mm (TF 0.8 mm), Rahmen 7/5v+3h×8 mm (S_Rippe=1.08), w_Timo=20.47 mm, TF=6.76<32.84 kg, G_W=169.9 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 66, "b2": 66, "b3": 66, "h1": 56, "h2": 46, "h3": 33, "n_vor": 1, "n_rib2": 0, "n_rib3": 0, "t_R": 2.0, "f_Loch": 50, "n_vert": 2, "b_vert": 8.0, "t_ho": 0.6, "t_hu": 0.6, "t_st": 1.5, "t_st_tf": 0.8, "be1": 8, "be2": 8, "be3": 8, "nso1": 4, "nso2": 5, "nso3": 3, "nsu1": 4, "nsu2": 5, "nsu3": 3, "bs1": 8, "bs2": 8, "bs3": 8, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}, {"code": "K5.10", "cat": "K5", "name": "K5.10 – Referenz Thore-Geometrie [h_R3 < 15, Stegschub prüfen]", "note": "Unten gestuft (Oberseite glatt), Steg ≥ 2.5 mm, Stufen x=400/600 mm, b=52 mm, h=80→35→23 mm (h_R,min=5.0 mm, A_Stirn≥1196 mm²), t=1.0/1.0/1.0 mm (TF 0.6 mm), Rahmen 5/5v+3h×8 mm (S_Rippe=0.36), w_Timo=24.90 mm, TF=2.00<6.60 kg, G_W=139.5 g.", "p": {"L": 800, "stufen_dir": "unten", "x_S1": 400, "x_S2": 600, "b1": 52, "b2": 52, "b3": 52, "h1": 80, "h2": 35, "h3": 23, "n_vor": 2, "n_rib2": 1, "n_rib3": 1, "t_R": 2.0, "f_Loch": 0, "n_vert": 2, "b_vert": 8.0, "t_ho": 1.0, "t_hu": 1.0, "t_st": 1.0, "t_st_tf": 0.6, "be1": 8, "be2": 8, "be3": 8, "nso1": 2, "nso2": 3, "nso3": 3, "nsu1": 2, "nsu2": 3, "nsu3": 3, "bs1": 8, "bs2": 8, "bs3": 8, "min_hR_tip": 15.0, "l_ueb": 0.0, "t_knot": 4.0, "be_o_durch": 0.0, "bs_o_durch": 0.0}}];
 
 const CAT_NAMES = {
   K1: 'K1 – Unten gestuft (Oberseite glatt)',
@@ -794,6 +800,8 @@ function evaluateBeam(st, lab = {}) {
   const nso1 = Math.round(Number(st.nso1)), nso2 = Math.round(Number(st.nso2)), nso3 = Math.round(Number(st.nso3));
   const nsu1 = Math.round(Number(st.nsu1)), nsu2 = Math.round(Number(st.nsu2)), nsu3 = Math.round(Number(st.nsu3));
   const bs1 = Number(st.bs1), bs2 = Number(st.bs2), bs3 = Number(st.bs3);
+  const be_o_durch = Number(st.be_o_durch || 0);
+  const bs_o_durch = Number(st.bs_o_durch || 0);
 
   const m_Pruef = Number(st.m_Pruef), F_Last = m_Pruef * 9.81;
   const E_Balsa = Number(st.E_Balsa), E_Haut_long = Number(st.E_Haut_long), E_quer = Number(st.E_quer);
@@ -831,56 +839,64 @@ function evaluateBeam(st, lab = {}) {
   }
   const D = B.map((b, k) => C[k] - b);
 
+  const beo1 = be_o_durch > 0 ? be_o_durch : be1;
+  const beo2 = be_o_durch > 0 ? be_o_durch : be2;
+  const beo3 = be_o_durch > 0 ? be_o_durch : be3;
+  const bso1_s = bs_o_durch > 0 ? bs_o_durch : bs1;
+  const bso2_s = bs_o_durch > 0 ? bs_o_durch : bs2;
+  const bso3_s = bs_o_durch > 0 ? bs_o_durch : bs3;
+
   const secParams = {
-    1: { b: b1, h: h1, be: be1, nso: nso1, nsu: nsu1, bs: bs1 },
-    2: { b: b2, h: h2, be: be2, nso: nso2, nsu: nsu2, bs: bs2 },
-    3: { b: b3, h: h3, be: be3, nso: nso3, nsu: nsu3, bs: bs3 },
+    1: { b: b1, h: h1, beo: beo1, beu: be1, be: be1, nso: nso1, nsu: nsu1, bso_raw: bso1_s, bsu_raw: bs1, bs: bs1 },
+    2: { b: b2, h: h2, beo: beo2, beu: be2, be: be2, nso: nso2, nsu: nsu2, bso_raw: bso2_s, bsu_raw: bs2, bs: bs2 },
+    3: { b: b3, h: h3, beo: beo3, beu: be3, be: be3, nso: nso3, nsu: nsu3, bso_raw: bso3_s, bsu_raw: bs3, bs: bs3 },
   };
 
   const chambers = [];
   for (let k = 0; k < 12; k++) {
     const sec = secOf[k];
     const sp = secParams[sec];
-    const b = sp.b, h = sp.h, be = sp.be, nso = sp.nso, nsu = sp.nsu, bs = sp.bs;
+    const b = sp.b, h = sp.h, beo = sp.beo, beu = sp.beu, be = beu, nso = sp.nso, nsu = sp.nsu;
+    const bso_raw = sp.bso_raw, bsu_raw = sp.bsu_raw;
     const tst = (k === 4) ? t_st_tf : t_st;
     const bi = Math.max(0.1, b - 2 * tst);
     const h_st = Math.max(0.1, h - t_ho - t_hu);
-    const h_R = Math.max(0.1, h - t_ho - t_hu - 2 * be);
-    const hso = nso > 0 ? Math.min(bs, be) : 0;
-    const hsu = nsu > 0 ? Math.min(bs, be) : 0;
-    const bso = nso > 0 ? bs : 0;
-    const bsu = nsu > 0 ? bs : 0;
+    const h_R = Math.max(0.1, h - t_ho - t_hu - beo - beu);
+    const hso = nso > 0 ? Math.min(bso_raw, beo) : 0;
+    const hsu = nsu > 0 ? Math.min(bsu_raw, beu) : 0;
+    const bso = nso > 0 ? bso_raw : 0;
+    const bsu = nsu > 0 ? bsu_raw : 0;
 
     const A_ho = bi * t_ho, A_hu = bi * t_hu, A_st = 2 * tst * h_st;
-    const A_eo = 2 * be * be, A_eu = 2 * be * be;
+    const A_eo = 2 * beo * beo, A_eu = 2 * beu * beu;
     const A_so = nso * bso * hso, A_su = nsu * bsu * hsu;
     const A_voll = A_ho + A_hu + A_st + A_eo + A_eu + A_so + A_su;
     const A_str = A_eo + A_eu + A_so + A_su;
 
     // Outer skins ON OUTSIDE of stringers (no corner overlap!)
     const z_ho = -(h / 2 - t_ho / 2);
-    const z_eo = -(h / 2 - t_ho - be / 2);
+    const z_eo = -(h / 2 - t_ho - beo / 2);
     const z_so = -(h / 2 - t_ho - hso / 2);
     const z_st = (t_ho - t_hu) / 2;
     const z_su = +(h / 2 - t_hu - hsu / 2);
-    const z_eu = +(h / 2 - t_hu - be / 2);
+    const z_eu = +(h / 2 - t_hu - beu / 2);
     const z_hu = +(h / 2 - t_hu / 2);
 
     let z_S, I_y;
     if (iy_modus === 'schubfeld') {
       z_S = (A_eo * z_eo + A_so * z_so + A_eu * z_eu + A_su * z_su) / Math.max(1e-6, A_str);
-      I_y = 2 * (be ** 4 / 12) + A_eo * (z_eo - z_S) ** 2 +
+      I_y = 2 * (beo ** 4 / 12) + A_eo * (z_eo - z_S) ** 2 +
             (nso * bso * hso ** 3 / 12) + A_so * (z_so - z_S) ** 2 +
-            2 * (be ** 4 / 12) + A_eu * (z_eu - z_S) ** 2 +
+            2 * (beu ** 4 / 12) + A_eu * (z_eu - z_S) ** 2 +
             (nsu * bsu * hsu ** 3 / 12) + A_su * (z_su - z_S) ** 2;
     } else {
       z_S = (A_ho * z_ho + A_eo * z_eo + A_so * z_so + A_st * z_st + A_hu * z_hu + A_eu * z_eu + A_su * z_su) / A_voll;
       I_y = (bi * t_ho ** 3 / 12) + A_ho * (z_ho - z_S) ** 2 +
-            2 * (be ** 4 / 12) + A_eo * (z_eo - z_S) ** 2 +
+            2 * (beo ** 4 / 12) + A_eo * (z_eo - z_S) ** 2 +
             (nso * bso * hso ** 3 / 12) + A_so * (z_so - z_S) ** 2 +
             2 * (tst * h_st ** 3 / 12) + A_st * (z_st - z_S) ** 2 +
             (bi * t_hu ** 3 / 12) + A_hu * (z_hu - z_S) ** 2 +
-            2 * (be ** 4 / 12) + A_eu * (z_eu - z_S) ** 2 +
+            2 * (beu ** 4 / 12) + A_eu * (z_eu - z_S) ** 2 +
             (nsu * bsu * hsu ** 3 / 12) + A_su * (z_su - z_S) ** 2;
     }
 
@@ -941,7 +957,7 @@ function evaluateBeam(st, lab = {}) {
       const a_w = D[k], h_w = h_R;
       const al_w = Math.min(a_w, h_w) / Math.max(a_w, h_w);
       const tau_wk = Math.abs(Q_z) * Sw_max / (I_y * tst);
-      const sig_wk = (Math.abs(M_by) / I_y) * Math.max(Math.abs((-h / 2 + t_ho + be) - z_S), Math.abs((h / 2 - t_hu - be) - z_S));
+      const sig_wk = (Math.abs(M_by) / I_y) * Math.max(Math.abs((-h / 2 + t_ho + beo) - z_S), Math.abs((h / 2 - t_hu - beu) - z_S));
       const rat_w = tst / Math.min(a_w, h_w);
       const eta_w = rat_w <= 1 / 1000 ? 1.0 : (rat_w <= 1 / 100 ? 0.99 : (rat_w <= 1 / 50 ? 0.97 : 0.90));
       const sigE_w = (Math.PI ** 2 * E_Beul) / (12 * (1 - nu * nu)) * ((tst / Math.min(a_w, h_w)) ** 2);
@@ -958,19 +974,20 @@ function evaluateBeam(st, lab = {}) {
     const isLast = (D[k] > 0 && C[k] >= L - 1e-6);
     const L_mass = Math.max(0, D[k] - (k === 0 ? t_R : 0) - (isLast ? t_R : 0));
     const m_K = A_voll * L_mass * (rho / 1e6);
-    const raw_hR = h - t_ho - t_hu - 2 * be;
+    const raw_hR = h - t_ho - t_hu - beo - beu;
 
     const ch_ok = (D[k] <= 0) ? true : (
       S_Zug >= S_min && S_Druck >= S_min && S_Knick >= S_min && S_Beul_H >= S_min && S_Steg >= S_min_steg &&
-      Math.max(t_ho, tst, t_hu) <= t_max_zul + 1e-9 && be <= 8.0 && (k === 0 ? be >= 8.0 : be >= 6.0) &&
-      (2 * be + nso * bso <= bi + 1e-9) && (2 * be + nsu * bsu < bi - 1e-9) &&
-      (nso > 0 ? bso <= be : true) && (nsu > 0 ? bsu <= be : true) &&
-      (sec === 3 && (nso > 0 || nsu > 0) ? bs >= 6.0 : true) &&
+      Math.max(t_ho, tst, t_hu) <= t_max_zul + 1e-9 &&
+      beo <= 8.0 && beu <= 8.0 && (k === 0 ? (beo >= 8.0 && beu >= 8.0) : (beo >= 6.0 && beu >= 6.0)) &&
+      (2 * beo + nso * bso <= bi + 1e-9) && (2 * beu + nsu * bsu < bi - 1e-9) &&
+      (nso > 0 ? bso <= beo : true) && (nsu > 0 ? bsu <= beu : true) &&
+      (sec === 3 ? ((nso > 0 ? bso >= 6.0 : true) && (nsu > 0 ? bsu >= 6.0 : true)) : true) &&
       b <= 150 && h <= 80 && raw_hR >= min_hR_tip - 1e-9
     );
 
     chambers.push({
-      k, sec, B: B[k], C: C[k], D: D[k], b, h, tst, bi, h_st, h_R, be, nso, nsu, bso, bsu, hso, hsu,
+      k, sec, B: B[k], C: C[k], D: D[k], b, h, tst, bi, h_st, h_R, be, beo, beu, nso, nsu, bso, bsu, hso, hsu,
       z_so, z_su,
       A: A_voll, z_S, I_y, A_Q_exakt, A_Q_simp, A_Q, kappa, Q_z, M_by, sig_Z, sig_D,
       S_Zug, S_Druck, S_Knick, S_Beul_H, S_Steg, tau_Q, tau_T, tau_ges,
@@ -979,12 +996,25 @@ function evaluateBeam(st, lab = {}) {
     });
   }
 
-  // 6 Construction Rules (incl. Prof. Linke Mindest-Stirnfläche >= 1000 mm²)
-  const hR1 = h1 - t_ho - t_hu - 2 * be1;
-  const hR2 = h2 - t_ho - t_hu - 2 * be2;
-  const hR3 = h3 - t_ho - t_hu - 2 * be3;
+  // 6 Construction Rules (incl. Prof. Linke Mindest-Stirnfläche >= 1000 mm² & clear stringer rib-bridge gap_min!)
+  const hR1 = h1 - t_ho - t_hu - beo1 - be1;
+  const hR2 = h2 - t_ho - t_hu - beo2 - be2;
+  const hR3 = h3 - t_ho - t_hu - beo3 - be3;
   const hR_min = Math.min(hR1, hR2, hR3);
   const A_stirn_1 = b1 * h1, A_stirn_3 = b3 * h3, A_stirn_min = Math.min(A_stirn_1, A_stirn_3);
+
+  const calcGap = (b_s, tst_s, be_s, n_s, bs_s) => {
+    const bi_s = b_s - 2 * tst_s;
+    return n_s > 0 ? (bi_s - 2 * be_s - n_s * bs_s) / (n_s + 1) : (bi_s - 2 * be_s);
+  };
+  const gap_o1 = calcGap(b1, Math.max(t_st, t_st_tf), beo1, nso1, bso1_s);
+  const gap_o2 = bs_o_durch > 0 ? gap_o1 : calcGap(b2, t_st, beo2, nso2, bso2_s);
+  const gap_o3 = bs_o_durch > 0 ? gap_o1 : calcGap(b3, t_st, beo3, nso3, bso3_s);
+  const gap_u1 = calcGap(b1, Math.max(t_st, t_st_tf), be1, nsu1, bs1);
+  const gap_u2 = calcGap(b2, t_st, be2, nsu2, bs2);
+  const gap_u3 = calcGap(b3, t_st, be3, nsu3, bs3);
+  const gap_min = Math.min(gap_o1, gap_o2, gap_o3, gap_u1, gap_u2, gap_u3);
+
   const r1 = (L > 0 && L <= 800 && b1 > 0 && b1 <= 150 && b2 > 0 && b2 <= b1 && b3 > 0 && b3 <= b2 &&
               h1 > 0 && h1 <= 80 && h2 > 0 && h2 <= h1 && h3 > 0 && h3 <= h2 &&
               A_stirn_min >= 1000.0 - 1e-9 &&
@@ -992,23 +1022,25 @@ function evaluateBeam(st, lab = {}) {
   const r2 = (Math.min(t_ho, t_hu, t_st, t_st_tf) > 0 && Math.max(t_ho, t_hu, t_st, t_st_tf) <= t_max_zul + 1e-9);
   const r3 = true;
   const r4 = (be1 >= 8 && be1 <= 8 && be2 >= 6 && be2 <= be1 && be3 >= 6 && be3 <= be2 &&
-              ((nso3 > 0 || nsu3 > 0) ? bs3 >= 6.0 : true));
-  const secFit = (bs_, be_, nso_, nsu_, bst_, tst_) => {
+              beo1 >= 8 && beo1 <= 8 && beo2 >= 6 && beo2 <= beo1 && beo3 >= 6 && beo3 <= beo2 &&
+              (nso3 > 0 ? bso3_s >= 6.0 : true) && (nsu3 > 0 ? bs3 >= 6.0 : true));
+  const secFit = (bs_, beo_, beu_, nso_, nsu_, bso_, bsu_, tst_) => {
     const bi_ = bs_ - 2 * tst_;
-    return (2 * be_ + (nso_ > 0 ? nso_ * bst_ : 0) <= bi_ + 1e-9 &&
-            2 * be_ + (nsu_ > 0 ? nsu_ * bst_ : 0) < bi_ - 1e-9 &&
-            ((nso_ > 0 || nsu_ > 0) ? (bst_ > 0 && bst_ <= be_) : true));
+    return (2 * beo_ + (nso_ > 0 ? nso_ * bso_ : 0) <= bi_ + 1e-9 &&
+            2 * beu_ + (nsu_ > 0 ? nsu_ * bsu_ : 0) < bi_ - 1e-9 &&
+            (nso_ > 0 ? (bso_ > 0 && bso_ <= beo_) : true) &&
+            (nsu_ > 0 ? (bsu_ > 0 && bsu_ <= beu_) : true));
   };
-  const r5 = secFit(b1, be1, nso1, nsu1, bs1, Math.max(t_st, t_st_tf)) &&
-             secFit(b2, be2, nso2, nsu2, bs2, t_st) &&
-             secFit(b3, be3, nso3, nsu3, bs3, t_st);
+  const r5 = secFit(b1, beo1, be1, nso1, nsu1, bso1_s, bs1, Math.max(t_st, t_st_tf)) &&
+             secFit(b2, beo2, be2, nso2, nsu2, bso2_s, bs2, t_st) &&
+             secFit(b3, beo3, be3, nso3, nsu3, bso3_s, bs3, t_st);
   const r6 = (hR1 > 15 && hR_min >= min_hR_tip - 1e-9);
   const rules = [
     { ok: r1, title: '1. Außenmaße, Stufen & Stirnfläche ≥ 1.000 mm²', desc: `${L}×${b1}×${h1}→${h2}→${h3} · A_Stirn=${Math.round(A_stirn_1)}/${Math.round(A_stirn_3)} mm²` },
     { ok: r2, title: `2. Max. Wandstärke ≤ ${fmt(t_max_zul, 1)} mm`, desc: `max = ${fmt(Math.max(t_ho, t_hu, t_st, t_st_tf), 1)} mm` },
     { ok: r3, title: '3. Pflichtrippen Testfeld', desc: '300 & 400 mm' },
-    { ok: r4, title: '4. Stringer Wurzel → Spitze (Zw3 ≥ 6)', desc: `Eck ${be1}→${be2}→${be3} · Zw3 ${bs3} mm` },
-    { ok: r5, title: '5. Stringer-Passung (3 Abschn.)', desc: 'h = b, passt in b_i' },
+    { ok: r4, title: '4. Stringer Wurzel → Spitze (Zw3 ≥ 6)', desc: be_o_durch > 0 ? `OG ${be_o_durch} / UG ${be1}→${be2}→${be3} · Zw3 ${bs3} mm` : `Eck ${be1}→${be2}→${be3} · Zw3 ${bs3} mm` },
+    { ok: r5, title: '5. Stringer-Passung & Stegabstand (3 Abschn.)', desc: `Steg min = ${fmt(gap_min, 1)} mm (OG ${fmt(gap_o1, 1)} / UG ${fmt(gap_u1, 1)})` },
     { ok: r6, title: '6. Lichte Rippenhöhe ≥ 15 mm', desc: `h_R,min = ${fmt(hR_min, 1)} mm` }
   ];
   const rules_ok = rules.filter(r => r.ok).length;
@@ -1022,31 +1054,33 @@ function evaluateBeam(st, lab = {}) {
 
   // Step-transition Schubfeldträger framing + optional through-stringers (corner & mid) + longitudinal shear gussets
   const dh1 = Math.max(0, h1 - h2), dh2 = Math.max(0, h2 - h3);
-  const top_jmp1 = (nso1 !== nso2) || (Math.abs(b1 - b2) > 1e-6) || (Math.abs(be1 - be2) > 1e-6) || (Math.abs(bs1 - bs2) > 1e-6);
+  const top_jmp1 = (nso1 !== nso2) || (Math.abs(b1 - b2) > 1e-6) || (Math.abs(beo1 - beo2) > 1e-6) || (Math.abs(bso1_s - bso2_s) > 1e-6);
   const bot_jmp1 = (nsu1 !== nsu2) || (Math.abs(b1 - b2) > 1e-6) || (Math.abs(be1 - be2) > 1e-6) || (Math.abs(bs1 - bs2) > 1e-6);
   const str_jmp1 = top_jmp1 || bot_jmp1;
-  const top_jmp2 = (nso2 !== nso3) || (Math.abs(b2 - b3) > 1e-6) || (Math.abs(be2 - be3) > 1e-6) || (Math.abs(bs2 - bs3) > 1e-6);
+  const top_jmp2 = (nso2 !== nso3) || (Math.abs(b2 - b3) > 1e-6) || (Math.abs(beo2 - beo3) > 1e-6) || (Math.abs(bso2_s - bso3_s) > 1e-6);
   const bot_jmp2 = (nsu2 !== nsu3) || (Math.abs(b2 - b3) > 1e-6) || (Math.abs(be2 - be3) > 1e-6) || (Math.abs(bs2 - bs3) > 1e-6);
   const str_jmp2 = top_jmp2 || bot_jmp2;
+  const n_top_v1 = bs_o_durch > 0 ? Math.max(0, nso1 - nso2) : (top_jmp1 ? nso2 : 0);
+  const n_top_v2 = bs_o_durch > 0 ? Math.max(0, nso2 - nso3) : (top_jmp2 ? nso3 : 0);
 
   let n_k1 = 0, n_k2 = 0, dh_k1 = dh1, dh_k2 = dh2, n_mv1 = 0, n_mv2 = 0, n_eck_k1 = 0, n_eck_k2 = 0, n_hr_base = 3;
   if (stufen_dir === 'oben') {
     n_k1 = dh1 > 0 ? nso2 : 0; n_k2 = dh2 > 0 ? nso3 : 0;
-    n_mv1 = dh1 > 0 ? Math.max(nso2, bot_jmp1 ? nsu2 : 0) : (str_jmp1 ? Math.max(top_jmp1 ? nso2 : 0, bot_jmp1 ? nsu2 : 0) : 0);
-    n_mv2 = dh2 > 0 ? Math.max(nso3, bot_jmp2 ? nsu3 : 0) : (str_jmp2 ? Math.max(top_jmp2 ? nso3 : 0, bot_jmp2 ? nsu3 : 0) : 0);
+    n_mv1 = dh1 > 0 ? Math.max(nso2, bot_jmp1 ? nsu2 : 0) : (str_jmp1 ? Math.max(n_top_v1, bot_jmp1 ? nsu2 : 0) : 0);
+    n_mv2 = dh2 > 0 ? Math.max(nso3, bot_jmp2 ? nsu3 : 0) : (str_jmp2 ? Math.max(n_top_v2, bot_jmp2 ? nsu3 : 0) : 0);
     n_eck_k1 = dh1 > 0 ? 2 : 0; n_eck_k2 = dh2 > 0 ? 2 : 0;
     n_hr_base = 3;
   } else if (stufen_dir === 'beide') {
     n_k1 = dh1 > 0 ? (nso2 + nsu2) : 0; n_k2 = dh2 > 0 ? (nso3 + nsu3) : 0;
     dh_k1 = dh1 / 2; dh_k2 = dh2 / 2;
-    n_mv1 = dh1 > 0 ? Math.max(nso2, nsu2) : (str_jmp1 ? Math.max(top_jmp1 ? nso2 : 0, bot_jmp1 ? nsu2 : 0) : 0);
-    n_mv2 = dh2 > 0 ? Math.max(nso3, nsu3) : (str_jmp2 ? Math.max(top_jmp2 ? nso3 : 0, bot_jmp2 ? nsu3 : 0) : 0);
+    n_mv1 = dh1 > 0 ? Math.max(nso2, nsu2) : (str_jmp1 ? Math.max(n_top_v1, bot_jmp1 ? nsu2 : 0) : 0);
+    n_mv2 = dh2 > 0 ? Math.max(nso3, nsu3) : (str_jmp2 ? Math.max(n_top_v2, bot_jmp2 ? nsu3 : 0) : 0);
     n_eck_k1 = dh1 > 0 ? 4 : 0; n_eck_k2 = dh2 > 0 ? 4 : 0;
     n_hr_base = 4;
   } else {
     n_k1 = dh1 > 0 ? nsu2 : 0; n_k2 = dh2 > 0 ? nsu3 : 0;
-    n_mv1 = dh1 > 0 ? Math.max(nsu2, top_jmp1 ? nso2 : 0) : (str_jmp1 ? Math.max(top_jmp1 ? nso2 : 0, bot_jmp1 ? nsu2 : 0) : 0);
-    n_mv2 = dh2 > 0 ? Math.max(nsu3, top_jmp2 ? nso3 : 0) : (str_jmp2 ? Math.max(top_jmp2 ? nso3 : 0, bot_jmp2 ? nsu3 : 0) : 0);
+    n_mv1 = dh1 > 0 ? Math.max(nsu2, n_top_v1) : (str_jmp1 ? Math.max(n_top_v1, bot_jmp1 ? nsu2 : 0) : 0);
+    n_mv2 = dh2 > 0 ? Math.max(nsu3, n_top_v2) : (str_jmp2 ? Math.max(n_top_v2, bot_jmp2 ? nsu3 : 0) : 0);
     n_eck_k1 = dh1 > 0 ? 2 : 0; n_eck_k2 = dh2 > 0 ? 2 : 0;
     n_hr_base = 3;
   }
@@ -1061,10 +1095,10 @@ function evaluateBeam(st, lab = {}) {
 
   const stepStrForce = (ch, dh_s) => {
     if (dh_s <= 1e-6 || ch.D <= 0) return 0;
-    const z_eo = -ch.h / 2 + t_ho + ch.be / 2;
-    const z_eu = +ch.h / 2 - t_hu - ch.be / 2;
-    const F_eo = Math.abs((ch.M_by / ch.I_y) * (z_eo - ch.z_S)) * (ch.be * ch.be);
-    const F_eu = Math.abs((ch.M_by / ch.I_y) * (z_eu - ch.z_S)) * (ch.be * ch.be);
+    const z_eo = -ch.h / 2 + t_ho + ch.beo / 2;
+    const z_eu = +ch.h / 2 - t_hu - ch.beu / 2;
+    const F_eo = Math.abs((ch.M_by / ch.I_y) * (z_eo - ch.z_S)) * (ch.beo * ch.beo);
+    const F_eu = Math.abs((ch.M_by / ch.I_y) * (z_eu - ch.z_S)) * (ch.beu * ch.beu);
     const F_so = ch.nso > 0 ? Math.abs((ch.M_by / ch.I_y) * (ch.z_so - ch.z_S)) * (ch.bso * ch.hso) : 0;
     const F_su = ch.nsu > 0 ? Math.abs((ch.M_by / ch.I_y) * (ch.z_su - ch.z_S)) * (ch.bsu * ch.hsu) : 0;
     const F_o = Math.max(F_eo, F_so), F_u = Math.max(F_eu, F_su);
@@ -1200,6 +1234,37 @@ function evaluateBeam(st, lab = {}) {
   for (let i = 1; i <= n_rib3; i++) ribSet.add(roundHalfUp(x_S2 + i * (L - x_S2) / (n_rib3 + 1), 1));
   const ribXs = Array.from(ribSet).sort((a, b) => a - b);
 
+  // Fixed-y top intermediate stringer slots when bs_o_durch > 0 (continuous aligned through ribs, zero lateral shift!)
+  const topSlots = (sec, biUse) => {
+    const sp = secParams[sec];
+    const nso = sp.nso, bso = sp.bso_raw;
+    if (nso <= 0 || bso <= 0) return [];
+    if (bs_o_durch > 0 && nso1 > 0) {
+      const biBase = bi1;
+      const gap0 = (biBase - 2 * beo1 - nso1 * bso1_s) / (nso1 + 1);
+      let idxs = [];
+      if (nso >= nso1) { for (let i = 0; i < nso1; i++) idxs.push(i); }
+      else if (nso1 === 3 && nso === 2) idxs = [0, 2]; // outer 2 continue, center ends cleanly at x_S1!
+      else if (nso1 === 3 && nso === 1) idxs = [1];
+      else {
+        const start = Math.floor((nso1 - nso) / 2);
+        for (let i = 0; i < nso; i++) idxs.push(start + i);
+      }
+      return idxs.map(idx => {
+        const ya = -biBase / 2 + beo1 + gap0 * (idx + 1) + bso1_s * idx;
+        return { idx, ya, yb: ya + bso1_s, yc: ya + bso1_s / 2 };
+      });
+    }
+    const biEff = biUse || (sp.b - 2 * t_st);
+    const gap = (biEff - 2 * sp.beo - nso * bso) / (nso + 1);
+    const out = [];
+    for (let i = 0; i < nso; i++) {
+      const ya = -biEff / 2 + sp.beo + gap * (i + 1) + bso * i;
+      out.push({ idx: i, ya, yb: ya + bso, yc: ya + bso / 2 });
+    }
+    return out;
+  };
+
   // Section geometry helper at any x (with exact global vertical center zc for staircase profile!)
   const geoAt = (x) => {
     const sec = (x < x_S1 - 1e-4) ? 1 : (x < x_S2 - 1e-4 ? 2 : 3);
@@ -1211,10 +1276,10 @@ function evaluateBeam(st, lab = {}) {
     return {
       sec, b: sp.b, h, bi: Math.max(1, sp.b - 2 * tSt), tSt,
       hSt: Math.max(1, h - t_ho - t_hu),
-      be: sp.be, hR: Math.max(1, h - t_ho - t_hu - 2 * sp.be),
-      nso: sp.nso, nsu: sp.nsu, bs: sp.bs,
-      hso: sp.nso > 0 ? Math.min(sp.bs, sp.be) : 0,
-      hsu: sp.nsu > 0 ? Math.min(sp.bs, sp.be) : 0,
+      be: sp.beu, beo: sp.beo, beu: sp.beu, hR: Math.max(1, h - t_ho - t_hu - sp.beo - sp.beu),
+      nso: sp.nso, nsu: sp.nsu, bs: sp.bsu_raw, bso: sp.bso_raw, bsu: sp.bsu_raw,
+      hso: sp.nso > 0 ? Math.min(sp.bso_raw, sp.beo) : 0,
+      hsu: sp.nsu > 0 ? Math.min(sp.bsu_raw, sp.beu) : 0,
       zc, zTop: zc - h / 2, zBot: zc + h / 2
     };
   };
@@ -1225,7 +1290,8 @@ function evaluateBeam(st, lab = {}) {
   const hrLbl = (n_hr1 === n_hr2) ? `${n_hr1}` : `${n_hr1}/${n_hr2}`;
   return {
     chambers, activeCh, rules, rules_ok, n_active, n_ch_ok, all_ok, step_ok,
-    A_stirn_1, A_stirn_3, A_stirn_min,
+    A_stirn_1, A_stirn_3, A_stirn_min, gap_o1, gap_u1, gap_min,
+    be_o_durch, bs_o_durch, beo1, beo2, beo3, bso1_s, bso2_s, bso3_s, topSlots,
     n_v1, n_v2, n_hr, n_hr1, n_hr2, hrLbl, n_k1, n_k2, n_eck_k1, n_eck_k2, dh_k1, dh_k2, L_rahmen_ges, n_int1,
     S_Zug, S_Druck, S_Knick, S_Beul_Haut, S_Steg, S_Knoten, S_b_rippe, S_q_rippe, F_knot_max, tau_knot, S_min_all, S_min_norm,
     m_Kasten, m_Endrippen, m_Stufenrippen, m_Innenrippen, m_Vert, m_Knoten, m_Rippen, n_Rippen, m_Balsa, G_L, G_W, Score,
@@ -1436,27 +1502,29 @@ function draw3D(res) {
       addQuad([x0, -g.b / 2, zTi + wa], [x1, -g.b / 2, zTi + wb], [x1, -g.b / 2, zBi + wb], [x0, -g.b / 2, zBi + wa], COL_TF, 0.05, 'rgba(220,38,38,0.45)', 0.75);
     }
 
-    // 4 Corner stringers INSIDE outer skins (z in [zTi, zTi+be] & [zBi-be, zBi])
+    // 4 Corner stringers INSIDE outer skins (top = beo, bottom = beu; continuous top passes smoothly through step ribs!)
+    // Use nominal inner width biStr (based on t_st) so straight continuous stringers never jog outward at the thinner Testfeld web!
+    const biStr = Math.max(1, g.b - 2 * Number(state.t_st));
     const skipLR = { left: xa > t_R + 0.1 && Math.abs(xa - state.x_S1) > 0.5 && Math.abs(xa - state.x_S2) > 0.5, right: xb < L - t_R - 0.1 && Math.abs(xb - state.x_S1) > 0.5 && Math.abs(xb - state.x_S2) > 0.5 };
-    addBox(x0, x1, -g.bi / 2, -g.bi / 2 + g.be, zTi, zTi + g.be, COL_CORNER, strAlpha, skipLR, null, strLw);
-    addBox(x0, x1, g.bi / 2 - g.be, g.bi / 2, zTi, zTi + g.be, COL_CORNER, strAlpha, skipLR, null, strLw);
-    addBox(x0, x1, -g.bi / 2, -g.bi / 2 + g.be, zBi - g.be, zBi, COL_CORNER, strAlpha, skipLR, null, strLw);
-    addBox(x0, x1, g.bi / 2 - g.be, g.bi / 2, zBi - g.be, zBi, COL_CORNER, strAlpha, skipLR, null, strLw);
+    const skipLRTopC = res.be_o_durch > 0 ? { left: xa > t_R + 0.1, right: xb < L - t_R - 0.1 } : skipLR;
+    addBox(x0, x1, -biStr / 2, -biStr / 2 + g.beo, zTi, zTi + g.beo, COL_CORNER, strAlpha, skipLRTopC, null, strLw);
+    addBox(x0, x1, biStr / 2 - g.beo, biStr / 2, zTi, zTi + g.beo, COL_CORNER, strAlpha, skipLRTopC, null, strLw);
+    addBox(x0, x1, -biStr / 2, -biStr / 2 + g.beu, zBi - g.beu, zBi, COL_CORNER, strAlpha, skipLR, null, strLw);
+    addBox(x0, x1, biStr / 2 - g.beu, biStr / 2, zBi - g.beu, zBi, COL_CORNER, strAlpha, skipLR, null, strLw);
 
-    // Top intermediate stringers (flush to underside of outer top skin!)
-    if (g.nso > 0 && g.bs > 0) {
-      const gap = (g.bi - 2 * g.be - g.nso * g.bs) / (g.nso + 1);
-      for (let s = 0; s < g.nso; s++) {
-        const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-        addBox(x0, x1, ya, ya + g.bs, zTi, zTi + g.hso, COL_INTER, strAlpha, skipLR, null, strLw);
+    // Top intermediate stringers (fixed-y aligned slots when bs_o_durch > 0, zero lateral shifts!)
+    const tSlots = res.topSlots(g.sec, biStr);
+    if (tSlots.length > 0) {
+      for (const sl of tSlots) {
+        addBox(x0, x1, sl.ya, sl.yb, zTi, zTi + g.hso, COL_INTER, strAlpha, skipLR, null, strLw);
       }
     }
     // Bottom intermediate stringers (flush to topside of outer bottom skin!)
-    if (g.nsu > 0 && g.bs > 0) {
-      const gap = (g.bi - 2 * g.be - g.nsu * g.bs) / (g.nsu + 1);
+    if (g.nsu > 0 && g.bsu > 0) {
+      const gap = (biStr - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
       for (let s = 0; s < g.nsu; s++) {
-        const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-        addBox(x0, x1, ya, ya + g.bs, zBi - g.hsu, zBi, COL_INTER, strAlpha, skipLR, null, strLw);
+        const ya = -biStr / 2 + g.beu + gap * (s + 1) + g.bsu * s;
+        addBox(x0, x1, ya, ya + g.bsu, zBi - g.hsu, zBi, COL_INTER, strAlpha, skipLR, null, strLw);
       }
     }
   }
@@ -1477,29 +1545,25 @@ function draw3D(res) {
       const xf = isEnd0 ? -0.2 : L + 0.2;
       const zTi = g.zTop + t_ho, zBi = g.zBot - t_hu;
       const drawCap = (y0, y1, z0, z1, col) => addQuad([xf, y0, z0 + wOff], [xf, y1, z0 + wOff], [xf, y1, z1 + wOff], [xf, y0, z1 + wOff], col, 0.96, '#78350f', 0.7);
-      drawCap(-g.bi / 2, -g.bi / 2 + g.be, zTi, zTi + g.be, COL_CORNER);
-      drawCap(g.bi / 2 - g.be, g.bi / 2, zTi, zTi + g.be, COL_CORNER);
-      drawCap(-g.bi / 2, -g.bi / 2 + g.be, zBi - g.be, zBi, COL_CORNER);
-      drawCap(g.bi / 2 - g.be, g.bi / 2, zBi - g.be, zBi, COL_CORNER);
-      if (g.nso > 0 && g.bs > 0) {
-        const gap = (g.bi - 2 * g.be - g.nso * g.bs) / (g.nso + 1);
-        for (let s = 0; s < g.nso; s++) {
-          const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-          drawCap(ya, ya + g.bs, zTi, zTi + g.hso, COL_INTER);
-        }
+      drawCap(-g.bi / 2, -g.bi / 2 + g.beo, zTi, zTi + g.beo, COL_CORNER);
+      drawCap(g.bi / 2 - g.beo, g.bi / 2, zTi, zTi + g.beo, COL_CORNER);
+      drawCap(-g.bi / 2, -g.bi / 2 + g.beu, zBi - g.beu, zBi, COL_CORNER);
+      drawCap(g.bi / 2 - g.beu, g.bi / 2, zBi - g.beu, zBi, COL_CORNER);
+      for (const sl of res.topSlots(g.sec, g.bi)) {
+        drawCap(sl.ya, sl.yb, zTi, zTi + g.hso, COL_INTER);
       }
-      if (g.nsu > 0 && g.bs > 0) {
-        const gap = (g.bi - 2 * g.be - g.nsu * g.bs) / (g.nsu + 1);
+      if (g.nsu > 0 && g.bsu > 0) {
+        const gap = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
         for (let s = 0; s < g.nsu; s++) {
-          const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-          drawCap(ya, ya + g.bs, zBi - g.hsu, zBi, COL_INTER);
+          const ya = -g.bi / 2 + g.beu + gap * (s + 1) + g.bsu * s;
+          drawCap(ya, ya + g.bsu, zBi - g.hsu, zBi, COL_INTER);
         }
       }
     } else if (isStep) {
       const gR = res.geoAt(xr + 0.5);
       const hasStepH = (g.h > gR.h + 0.1);
-      const topChg = (g.nso !== gR.nso || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.be - gR.be) > 0.1 || Math.abs(g.bs - gR.bs) > 0.1);
-      const botChg = (g.nsu !== gR.nsu || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.be - gR.be) > 0.1 || Math.abs(g.bs - gR.bs) > 0.1);
+      const topChg = (g.nso !== gR.nso || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.beo - gR.beo) > 0.1 || Math.abs(g.bso - gR.bso) > 0.1);
+      const botChg = (g.nsu !== gR.nsu || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.beu - gR.beu) > 0.1 || Math.abs(g.bsu - gR.bsu) > 0.1);
       const hasStrJump = topChg || botChg;
       // Massive step rib (0% cutout) flush inside the deeper section [xr - t_R, xr] (no overhang past step!)
       addBox(xr - t_R, xr, -g.bi / 2, g.bi / 2, g.zTop + t_ho, g.zBot - t_hu, COL_RIB_STEP, 0.86 * ribFade, {}, '#1e3a8a', 1.1);
@@ -1510,25 +1574,21 @@ function draw3D(res) {
         const zTiL = g.zTop + t_ho, zBiL = g.zBot - t_hu;
         const drawStepCap = (y0, y1, z0, z1, col) => addQuad([xfS, y0, z0 + wOff], [xfS, y1, z0 + wOff], [xfS, y1, z1 + wOff], [xfS, y0, z1 + wOff], col, 0.96, '#78350f', 0.7);
         if (state.stufen_dir === 'unten' || state.stufen_dir === 'beide') {
-          drawStepCap(-g.bi / 2, -g.bi / 2 + g.be, zBiL - g.be, zBiL, COL_CORNER);
-          drawStepCap(g.bi / 2 - g.be, g.bi / 2, zBiL - g.be, zBiL, COL_CORNER);
-          if (g.nsu > 0 && g.bs > 0) {
-            const gap = (g.bi - 2 * g.be - g.nsu * g.bs) / (g.nsu + 1);
+          drawStepCap(-g.bi / 2, -g.bi / 2 + g.beu, zBiL - g.beu, zBiL, COL_CORNER);
+          drawStepCap(g.bi / 2 - g.beu, g.bi / 2, zBiL - g.beu, zBiL, COL_CORNER);
+          if (g.nsu > 0 && g.bsu > 0) {
+            const gap = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
             for (let s = 0; s < g.nsu; s++) {
-              const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-              drawStepCap(ya, ya + g.bs, zBiL - g.hsu, zBiL, COL_INTER);
+              const ya = -g.bi / 2 + g.beu + gap * (s + 1) + g.bsu * s;
+              drawStepCap(ya, ya + g.bsu, zBiL - g.hsu, zBiL, COL_INTER);
             }
           }
         }
         if (state.stufen_dir === 'oben' || state.stufen_dir === 'beide') {
-          drawStepCap(-g.bi / 2, -g.bi / 2 + g.be, zTiL, zTiL + g.be, COL_CORNER);
-          drawStepCap(g.bi / 2 - g.be, g.bi / 2, zTiL, zTiL + g.be, COL_CORNER);
-          if (g.nso > 0 && g.bs > 0) {
-            const gap = (g.bi - 2 * g.be - g.nso * g.bs) / (g.nso + 1);
-            for (let s = 0; s < g.nso; s++) {
-              const ya = -g.bi / 2 + g.be + gap * (s + 1) + g.bs * s;
-              drawStepCap(ya, ya + g.bs, zTiL, zTiL + g.hso, COL_INTER);
-            }
+          drawStepCap(-g.bi / 2, -g.bi / 2 + g.beo, zTiL, zTiL + g.beo, COL_CORNER);
+          drawStepCap(g.bi / 2 - g.beo, g.bi / 2, zTiL, zTiL + g.beo, COL_CORNER);
+          for (const sl of res.topSlots(g.sec, g.bi)) {
+            drawStepCap(sl.ya, sl.yb, zTiL, zTiL + g.hso, COL_INTER);
           }
         }
       }
@@ -1536,34 +1596,43 @@ function draw3D(res) {
       // COMPLETE Schubfeldträger stringer framing on transition rib (vertical stringers FULL HEIGHT Unterkante -> Oberkante!)
       const bv = Number(state.b_vert);
       if (bv > 0) {
-        // 1) Collect exact y-positions for vertical rib stringers: 2 side corners + behind EVERY stepped or shifted intermediate stringer!
+        // 1) Collect exact y-positions for vertical rib stringers: 2 side corners + behind EVERY stepped, terminated or shifted intermediate stringer!
         const yVerts = [-g.bi / 2 + bv / 2, g.bi / 2 - bv / 2];
-        const addMidVerts = (nStr, bStr) => {
+        const pushVert = (yc) => {
+          if (yVerts.every(yv => Math.abs(yv - yc) > bv * 0.95)) yVerts.push(yc);
+        };
+        const addMidVertsBot = (nStr, bStr) => {
           if (nStr <= 0 || bStr <= 0) return;
-          const gap = (gR.bi - 2 * gR.be - nStr * bStr) / (nStr + 1);
-          for (let s = 0; s < nStr; s++) {
-            const yc = -gR.bi / 2 + gR.be + gap * (s + 1) + bStr * s + bStr / 2;
-            if (yVerts.every(yv => Math.abs(yv - yc) > bv * 0.95)) yVerts.push(yc);
+          const gap = (gR.bi - 2 * gR.beu - nStr * bStr) / (nStr + 1);
+          for (let s = 0; s < nStr; s++) pushVert(-gR.bi / 2 + gR.beu + gap * (s + 1) + bStr * s + bStr / 2);
+        };
+        const addMidVertsTop = () => {
+          if (res.bs_o_durch > 0) {
+            // Vertical stiffeners behind TOP intermediate stringers that terminate at this step rib (slotsL \ slotsR)!
+            const sL = res.topSlots(g.sec, g.bi);
+            const rIdx = new Set(res.topSlots(gR.sec, gR.bi).map(s => s.idx));
+            for (const sl of sL) if (!rIdx.has(sl.idx)) pushVert(sl.yc);
+          } else {
+            for (const sl of res.topSlots(gR.sec, gR.bi)) pushVert(sl.yc);
           }
         };
         if (hasStepH || hasStrJump) {
           const needBot = (hasStepH && (state.stufen_dir === 'unten' || state.stufen_dir === 'beide')) || botChg;
           const needTop = (hasStepH && (state.stufen_dir === 'oben' || state.stufen_dir === 'beide')) || topChg;
           if (needBot && needTop) {
-            if (gR.nsu >= gR.nso) { addMidVerts(gR.nsu, gR.bs); addMidVerts(gR.nso, gR.bs); }
-            else { addMidVerts(gR.nso, gR.bs); addMidVerts(gR.nsu, gR.bs); }
+            if (gR.nsu >= gR.nso || res.bs_o_durch > 0) { addMidVertsBot(gR.nsu, gR.bsu); addMidVertsTop(); }
+            else { addMidVertsTop(); addMidVertsBot(gR.nsu, gR.bsu); }
           } else if (needBot) {
-            addMidVerts(gR.nsu, gR.bs);
+            addMidVertsBot(gR.nsu, gR.bsu);
           } else if (needTop) {
-            addMidVerts(gR.nso, gR.bs);
+            addMidVertsTop();
           }
         }
         const nTarget = Math.max(Math.round(Number(state.n_vert)), (hasStepH || hasStrJump) ? yVerts.length : 0);
         if (nTarget > yVerts.length && nTarget >= 2) {
           const span = Math.max(bv, g.bi - bv);
           for (let i = 1; i < nTarget - 1; i++) {
-            const yc = -span / 2 + span * i / (nTarget - 1);
-            if (yVerts.every(yv => Math.abs(yv - yc) > bv * 0.95)) yVerts.push(yc);
+            pushVert(-span / 2 + span * i / (nTarget - 1));
           }
         }
         yVerts.sort((a, b) => a - b);
@@ -1601,16 +1670,18 @@ function draw3D(res) {
       if (lUeb > 1 && hasStepH) {
         const COL_KNOT = '#059669';
         const drawStepCorners = (isBot) => {
-          const zS0 = isBot ? (gR.zBot - t_hu - gR.be) : (gR.zTop + t_ho);
-          const zS1 = isBot ? (gR.zBot - t_hu) : (gR.zTop + t_ho + gR.be);
-          addBox(xU0, xr, -gR.bi / 2, -gR.bi / 2 + gR.be, zS0, zS1, COL_CORNER, strAlpha, {}, '#78350f', 0.85);
-          addBox(xU0, xr, gR.bi / 2 - gR.be, gR.bi / 2, zS0, zS1, COL_CORNER, strAlpha, {}, '#78350f', 0.85);
+          const beS = isBot ? gR.beu : gR.beo;
+          const zS0 = isBot ? (gR.zBot - t_hu - beS) : (gR.zTop + t_ho);
+          const zS1 = isBot ? (gR.zBot - t_hu) : (gR.zTop + t_ho + beS);
+          addBox(xU0, xr, -gR.bi / 2, -gR.bi / 2 + beS, zS0, zS1, COL_CORNER, strAlpha, {}, '#78350f', 0.85);
+          addBox(xU0, xr, gR.bi / 2 - beS, gR.bi / 2, zS0, zS1, COL_CORNER, strAlpha, {}, '#78350f', 0.85);
         };
         const drawStepMid = (isBot, nStr, bStr, hStr) => {
           if (nStr <= 0 || bStr <= 0) return;
-          const gap = (gR.bi - 2 * gR.be - nStr * bStr) / (nStr + 1);
+          const beS = isBot ? gR.beu : gR.beo;
+          const gap = (gR.bi - 2 * beS - nStr * bStr) / (nStr + 1);
           for (let s = 0; s < nStr; s++) {
-            const ya = -gR.bi / 2 + gR.be + gap * (s + 1) + bStr * s;
+            const ya = -gR.bi / 2 + beS + gap * (s + 1) + bStr * s;
             const yb = ya + bStr;
             const zS0 = isBot ? (gR.zBot - t_hu - hStr) : (gR.zTop + t_ho);
             const zS1 = isBot ? (gR.zBot - t_hu) : (gR.zTop + t_ho + hStr);
@@ -1626,17 +1697,17 @@ function draw3D(res) {
         };
         if (state.stufen_dir === 'unten' || state.stufen_dir === 'beide') {
           drawStepCorners(true);
-          drawStepMid(true, gR.nsu, gR.bs, gR.hsu);
+          drawStepMid(true, gR.nsu, gR.bsu, gR.hsu);
         }
         if (state.stufen_dir === 'oben' || state.stufen_dir === 'beide') {
           drawStepCorners(false);
-          drawStepMid(false, gR.nso, gR.bs, gR.hso);
+          drawStepMid(false, gR.nso, gR.bso, gR.hso);
         }
       }
     } else {
       // Regular internal rib with lightening cutout f_Loch
       const yL = -g.bi / 2, yR = g.bi / 2;
-      const zT = g.zTop + t_ho + g.be, zB = g.zBot - t_hu - g.be;
+      const zT = g.zTop + t_ho + g.beo, zB = g.zBot - t_hu - g.beu;
       const col = isMand ? '#2563eb' : COL_RIB;
       const fFrac = Math.max(0, Math.min(0.65, state.f_Loch / 100));
       if (fFrac < 0.04) {
@@ -1695,7 +1766,7 @@ function draw3D(res) {
   ctx.restore();
 
   document.getElementById('hud3d').textContent =
-    `${DIR_SHORT[state.stufen_dir]} · h=${state.h1}→${state.h2}→${state.h3} · b=${state.b1}${state.b3 < state.b1 ? '→' + state.b2 + '→' + state.b3 : ''} · x=${state.x_S1}/${state.x_S2}`;
+    `${DIR_SHORT[state.stufen_dir]} · h=${state.h1}→${state.h2}→${state.h3} · b=${state.b1}${state.b3 < state.b1 ? '→' + state.b2 + '→' + state.b3 : ''} · Steg≥${res.gap_min.toFixed(1)} mm`;
 }
 
 // =========================================================================
@@ -1714,7 +1785,7 @@ function draw2DViews(res) {
     const ch = res.activeCh.find(x => cutX >= x.B - 0.1 && cutX <= x.C + 0.1) || res.activeCh[0];
     document.getElementById('cutXReadout').textContent = `x = ${cutX} mm (Abschn. ${g.sec})`;
     document.getElementById('cutInfo').textContent =
-      `b=${g.b} · h=${g.h} · h_R=${g.hR.toFixed(1)} mm · I_y=${Math.round(ch.I_y).toLocaleString('de-DE')} mm⁴ · κ=${ch.kappa.toFixed(3)}`;
+      `b=${g.b} · h=${g.h} · h_R=${g.hR.toFixed(1)} mm · Steg≥${res.gap_min.toFixed(1)} mm · I_y=${Math.round(ch.I_y).toLocaleString('de-DE')} mm⁴ · κ=${ch.kappa.toFixed(3)}`;
 
     const pad = 34;
     const sc = Math.min((w - pad * 2) / Math.max(g.b, 30), (h - pad * 2) / Math.max(g.h, 30));
@@ -1730,7 +1801,7 @@ function draw2DViews(res) {
 
     // Inner rib subtle fill
     ctx.fillStyle = 'rgba(59,130,246,0.12)';
-    ctx.fillRect(rx(-g.bi / 2), rz(-g.h / 2 + t_ho + g.be), g.bi * sc, g.hR * sc);
+    ctx.fillRect(rx(-g.bi / 2), rz(-g.h / 2 + t_ho + g.beo), g.bi * sc, g.hR * sc);
 
     const drawRect = (y0, z0, bw, bh, fill, stroke = '#78350f') => {
       ctx.fillStyle = fill; ctx.fillRect(rx(y0), rz(z0), bw * sc, bh * sc);
@@ -1742,19 +1813,18 @@ function draw2DViews(res) {
     // Outer top & bottom skins (flush to outer edges of corner stringers!)
     drawRect(-g.bi / 2, -g.h / 2, g.bi, t_ho, '#e8c088');
     drawRect(-g.bi / 2, g.h / 2 - t_hu, g.bi, t_hu, '#e8c088');
-    // 4 Corner stringers inside outer skins
-    drawRect(-g.bi / 2, -g.h / 2 + t_ho, g.be, g.be, '#b45309');
-    drawRect(g.bi / 2 - g.be, -g.h / 2 + t_ho, g.be, g.be, '#b45309');
-    drawRect(-g.bi / 2, g.h / 2 - t_hu - g.be, g.be, g.be, '#b45309');
-    drawRect(g.bi / 2 - g.be, g.h / 2 - t_hu - g.be, g.be, g.be, '#b45309');
-    // Intermediate stringers
-    if (g.nso > 0 && g.bs > 0) {
-      const gap = (g.bi - 2 * g.be - g.nso * g.bs) / (g.nso + 1);
-      for (let i = 0; i < g.nso; i++) drawRect(-g.bi / 2 + g.be + gap * (i + 1) + g.bs * i, -g.h / 2 + t_ho, g.bs, g.hso, '#ea580c');
+    // 4 Corner stringers inside outer skins (top = beo, bot = beu)
+    drawRect(-g.bi / 2, -g.h / 2 + t_ho, g.beo, g.beo, '#b45309');
+    drawRect(g.bi / 2 - g.beo, -g.h / 2 + t_ho, g.beo, g.beo, '#b45309');
+    drawRect(-g.bi / 2, g.h / 2 - t_hu - g.beu, g.beu, g.beu, '#b45309');
+    drawRect(g.bi / 2 - g.beu, g.h / 2 - t_hu - g.beu, g.beu, g.beu, '#b45309');
+    // Intermediate stringers (fixed-y top slots + bottom slots)
+    for (const sl of res.topSlots(g.sec, g.bi)) {
+      drawRect(sl.ya, -g.h / 2 + t_ho, sl.yb - sl.ya, g.hso, '#ea580c');
     }
-    if (g.nsu > 0 && g.bs > 0) {
-      const gap = (g.bi - 2 * g.be - g.nsu * g.bs) / (g.nsu + 1);
-      for (let i = 0; i < g.nsu; i++) drawRect(-g.bi / 2 + g.be + gap * (i + 1) + g.bs * i, g.h / 2 - t_hu - g.hsu, g.bs, g.hsu, '#ea580c');
+    if (g.nsu > 0 && g.bsu > 0) {
+      const gap = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
+      for (let i = 0; i < g.nsu; i++) drawRect(-g.bi / 2 + g.beu + gap * (i + 1) + g.bsu * i, g.h / 2 - t_hu - g.hsu, g.bsu, g.hsu, '#ea580c');
     }
     ctx.fillStyle = th.fg; ctx.font = '12px monospace'; ctx.textAlign = 'center';
     ctx.fillText(`b = ${g.b} mm`, ox, rz(-g.h / 2) - 8);
@@ -1782,10 +1852,10 @@ function draw2DViews(res) {
       ctx.fillStyle = 'rgba(232,192,136,0.9)';
       ctx.fillRect(X(xa), Z(g.zTop), (xb - xa) * sx, Math.max(1.5, t_ho * sy));
       ctx.fillRect(X(xa), Z(g.zBot - t_hu), (xb - xa) * sx, Math.max(1.5, t_hu * sy));
-      // Corner stringers inside outer skins
+      // Corner stringers inside outer skins (top = beo, bot = beu)
       ctx.fillStyle = 'rgba(180,83,9,0.62)';
-      ctx.fillRect(X(xa), Z(g.zTop + t_ho), (xb - xa) * sx, g.be * sy);
-      ctx.fillRect(X(xa), Z(g.zBot - t_hu - g.be), (xb - xa) * sx, g.be * sy);
+      ctx.fillRect(X(xa), Z(g.zTop + t_ho), (xb - xa) * sx, g.beo * sy);
+      ctx.fillRect(X(xa), Z(g.zBot - t_hu - g.beu), (xb - xa) * sx, g.beu * sy);
     }
     // Testfeld highlight
     const gtf = res.geoAt(350);
@@ -1834,7 +1904,7 @@ function draw2DViews(res) {
     ctx.fillText(`${state.L}`, X(state.L) - 18, h - 2);
   }
 
-  // X-Y Top View
+  // X-Y Top View (Obergurt stringers exact aligned y-slots!)
   {
     const c = document.getElementById('canvasTop');
     const { ctx, w, h } = setupCanvas(c);
@@ -1849,17 +1919,12 @@ function draw2DViews(res) {
       ctx.fillStyle = 'rgba(232,192,136,0.28)'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4;
       ctx.fillRect(X(xa), Y(-g.b / 2), (xb - xa) * sx, g.b * sy);
       ctx.strokeRect(X(xa), Y(-g.b / 2), (xb - xa) * sx, g.b * sy);
-      ctx.fillStyle = 'rgba(180,83,9,0.52)';
-      ctx.fillRect(X(xa), Y(-g.bi / 2), (xb - xa) * sx, g.be * sy);
-      ctx.fillRect(X(xa), Y(g.bi / 2 - g.be), (xb - xa) * sx, g.be * sy);
-      const nShow = Math.max(g.nso, g.nsu);
-      if (nShow > 0) {
-        ctx.fillStyle = 'rgba(234,88,12,0.65)';
-        const gap = (g.bi - 2 * g.be - nShow * g.bs) / (nShow + 1);
-        for (let i = 0; i < nShow; i++) {
-          const y0 = -g.bi / 2 + g.be + gap * (i + 1) + g.bs * i;
-          ctx.fillRect(X(xa), Y(y0), (xb - xa) * sx, Math.max(1.5, g.bs * sy));
-        }
+      ctx.fillStyle = 'rgba(180,83,9,0.56)';
+      ctx.fillRect(X(xa), Y(-g.bi / 2), (xb - xa) * sx, g.beo * sy);
+      ctx.fillRect(X(xa), Y(g.bi / 2 - g.beo), (xb - xa) * sx, g.beo * sy);
+      ctx.fillStyle = 'rgba(234,88,12,0.72)';
+      for (const sl of res.topSlots(g.sec, g.bi)) {
+        ctx.fillRect(X(xa), Y(sl.ya), (xb - xa) * sx, Math.max(1.5, (sl.yb - sl.ya) * sy));
       }
     }
     for (const xr of res.ribXs) {
@@ -1873,7 +1938,7 @@ function draw2DViews(res) {
     ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.moveTo(X(cutX), 4); ctx.lineTo(X(cutX), h - 4); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = th.muted; ctx.font = '10px monospace';
-    ctx.fillText(`b = ${state.b1}→${state.b2}→${state.b3} mm · Zw.-Stringer o: ${state.nso1}/${state.nso2}/${state.nso3} · u: ${state.nsu1}/${state.nsu2}/${state.nsu3}`, px, 11);
+    ctx.fillText(`Draufsicht Obergurt · b=${state.b1} mm · OG-Zw: ${state.nso1}/${state.nso2}/${state.nso3} (Steg ${res.gap_o1.toFixed(1)} mm) · UG-Zw: ${state.nsu1}/${state.nsu2}/${state.nsu3}`, px, 11);
   }
 }
 
@@ -1979,6 +2044,10 @@ const CONTROL_SPECS = {
     { key: 't_st', lbl: 'Seitenwand t_Steg (außerh. TF)', min: 0.6, max: 2.5, step: 0.1, unit: 'mm' },
     { key: 't_st_tf', lbl: 'Testfeld-Steg t_Steg,TF', min: 0.4, max: 2.0, step: 0.1, unit: 'mm' }
   ],
+  topDurch: [
+    { key: 'be_o_durch', lbl: 'OG-Eck durchgehend 0–L (0 = wie UG)', min: 0, max: 8, step: 1, unit: 'mm' },
+    { key: 'bs_o_durch', lbl: 'OG-Zw. fluchtend feste y-Spur (0 = gek.)', min: 0, max: 8, step: 1, unit: 'mm' }
+  ],
   sec1: [
     { key: 'be1', lbl: 'Eck b_e1', min: 6, max: 8, step: 0.5, unit: 'mm' },
     { key: 'nso1', lbl: 'Zw. oben', min: 0, max: 6, step: 1, unit: 'Stk' },
@@ -2023,11 +2092,11 @@ function renderSliderGroup(containerId, specs) {
       <div class="flex items-center justify-between gap-1">
         <label for="in_${s.key}" class="text-[var(--foreground)] truncate">${s.lbl}</label>
         <div class="flex items-center gap-1 shrink-0">
-          <input id="num_${s.key}" type="number" class="num-in" min="${s.min}" max="${s.max}" step="${s.step}" value="${state[s.key]}" />
+          <input id="num_${s.key}" type="number" class="num-in" min="${s.min}" max="${s.max}" step="${s.step}" value="${state[s.key] ?? 0}" />
           <span class="text-[var(--muted-foreground)] w-7 text-left">${s.unit}</span>
         </div>
       </div>
-      <input id="in_${s.key}" type="range" class="w-full h-1.5" min="${s.min}" max="${s.max}" step="${s.step}" value="${state[s.key]}" />
+      <input id="in_${s.key}" type="range" class="w-full h-1.5" min="${s.min}" max="${s.max}" step="${s.step}" value="${state[s.key] ?? 0}" />
     </div>
   `).join('');
   specs.forEach(s => {
@@ -2055,7 +2124,8 @@ function renderSliderGroup(containerId, specs) {
 function syncInputs() {
   Object.values(CONTROL_SPECS).flat().forEach(s => {
     const r = document.getElementById('in_' + s.key), n = document.getElementById('num_' + s.key);
-    if (r) r.value = state[s.key]; if (n) n.value = state[s.key];
+    const v = state[s.key] !== undefined ? state[s.key] : 0;
+    if (r) r.value = v; if (n) n.value = v;
   });
   ['stufen_dir', 'timo_modus', 'iy_modus', 'beul_e_modus', 'lagerung', 'progE'].forEach(k => {
     const el = document.getElementById('in_' + k); if (el) el.value = state[k];
@@ -2083,7 +2153,7 @@ function loadPreset(code) {
   const found = PRESETS.find(v => v.code === code);
   if (!found) return;
   activePresetCode = code;
-  Object.assign(state, found.p);
+  Object.assign(state, { be_o_durch: 0, bs_o_durch: 0 }, found.p);
   syncInputs();
   document.getElementById('presetSelect').value = code;
   document.getElementById('variantNote').textContent = found.note;
@@ -2093,7 +2163,7 @@ function loadPreset(code) {
 
 function detectPresetMatch() {
   const keys = Object.keys(PRESETS[0].p);
-  const match = PRESETS.find(v => keys.every(k => String(v.p[k]) === String(state[k])));
+  const match = PRESETS.find(v => keys.every(k => String(v.p[k] ?? 0) === String(state[k] ?? 0)));
   activePresetCode = match ? match.code : 'CUSTOM';
   document.getElementById('presetSelect').value = activePresetCode;
   document.getElementById('variantNote').textContent = match ? match.note : 'Benutzerdefinierte Geometrie — alle Timoshenko-Nachweise & 3D-Ansicht aktualisieren sich live.';
@@ -2125,7 +2195,7 @@ function renderOverview(res) {
     { k: '8. Spitzendurchbiegung (Timoshenko-Balken)', sym: 'w_Timo(L)', val: fmt(res.w_ges, 2), unit: 'mm', req: `≥ 20 mm @ ${state.E_Balsa} MPa | w_M=${fmt(res.w_M, 2)} + w_Q=${fmt(res.w_Q, 2)} mm (κ=${fmt(res.kappa_min, 2)}–${fmt(res.kappa_max, 2)} | 2 GPa: ${fmt(res.w_Her20, 1)})`, st: pill(res.w_ges >= 20, res.w_ges >= 20 ? 'ok (≥ 20 mm)' : '< 20 mm') },
     { k: '9. Steg-Schubfestigkeit (exakt + Torsion)', sym: 'S_Steg,min', val: fmt(res.S_Steg, 2), unit: '[-]', req: `≥ ${fmt(state.S_min_steg, 1)} (τ_B = ${fmt(state.tau_B, 1)} MPa; 45°-Stegfaser für Reserve ≥ 2,0)`, st: pill(res.S_Steg >= state.S_min_steg, res.S_Steg >= state.S_min_steg ? (res.S_Steg >= 2.0 ? 'ok (≥ 2,0)' : 'ok') : 'prüfen') },
     { k: '10. Stufenrippe (Schubfeld-Rahmen Unterk.→Oberk.)', sym: state.l_ueb > 0.01 ? 'S_Knoten' : 'S_Rippe', val: fmt(Math.min(res.S_Knoten, 99), 2), unit: '[-]', req: state.l_ueb > 0.01 ? `≥ ${fmt(state.S_min, 1)} (Durchst. ${state.l_ueb}×${fmt(state.t_knot, 1)}; F_max = ${Math.round(res.F_knot_max)} N)` : `bündig (l_ueb=0) | Rahmen ${res.n_v1}/${res.n_v2}v+${res.hrLbl}h×${state.b_vert} mm (T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}; F_max=${Math.round(res.F_knot_max)} N)`, st: pill(res.S_Knoten >= state.S_min, res.S_Knoten >= state.S_min ? 'ok' : (state.l_ueb > 0.01 ? 'prüfen' : 'Hinweis (bündig)'), state.l_ueb <= 0.01) },
-    { k: '11. Baubarkeit & Konstruktionsregeln', sym: 'Prüfung', val: `${res.rules_ok}/6 | ${res.n_ch_ok}/${res.n_active}`, unit: '[-]', req: `A_Stirn≥1000 · b_s3=${state.bs3} mm (≥6) · h_R,min=${fmt(res.hR_min, 1)} mm (≥15)`, st: pill(res.rules_ok === 6 && res.n_ch_ok === res.n_active, (res.rules_ok === 6 && res.n_ch_ok === res.n_active) ? 'ok' : 'prüfen') }
+    { k: '11. Baubarkeit, Rippen-Stege & Regeln', sym: 'Prüfung', val: `${res.rules_ok}/6 | ${res.n_ch_ok}/${res.n_active}`, unit: '[-]', req: `Stegabstand ≥ ${fmt(res.gap_min, 1)} mm (OG ${fmt(res.gap_o1, 1)} / UG ${fmt(res.gap_u1, 1)}) · h_R,min=${fmt(res.hR_min, 1)} mm · A_Stirn≥1000`, st: pill(res.rules_ok === 6 && res.n_ch_ok === res.n_active, (res.rules_ok === 6 && res.n_ch_ok === res.n_active) ? 'ok' : 'prüfen') }
   ];
   document.getElementById('ovChecksTbody').innerHTML = checkRows.map(r => `
     <tr class="border-b border-[var(--border)] hover:bg-[var(--background)]">
@@ -2175,11 +2245,11 @@ function renderOverview(res) {
     { lbl: 'Testfeld Fall I (gelenkig)', val: `${fmt(res.m_beul_I, 2)} kg`, ok: res.m_beul_I < state.m_Pruef },
     { lbl: 'Testfeld Fall III (eingesp.)', val: `${fmt(res.m_beul_III, 2)} kg`, ok: res.m_beul_III < state.m_Pruef },
     { lbl: 'Kritischste Nebenkammer', val: nw ? `${fmt(nw.m_beul_web, 2)} kg (${nw.label})` : '—', ok: res.tfFirst },
-    { lbl: 'Stirnfläche A_Stirn (min)', val: `${Math.round(res.A_stirn_min)} mm² (≥ 1.000)`, ok: res.A_stirn_min >= 1000 }
+    { lbl: 'Rippen-Stegabstand (min)', val: `${fmt(res.gap_min, 1)} mm (A_St ${Math.round(res.A_stirn_min)})`, ok: res.A_stirn_min >= 1000 && res.gap_min >= 5.0 }
   ].map(b => `
     <div class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
       <div class="text-[var(--muted-foreground)]">${b.lbl}</div>
-      <div class="font-mono font-bold text-sm mt-0.5" style="color:${b.ok ? 'var(--success)' : 'var(--error)'}">${b.val}</div>
+      <div class="font-mono font-bold text-sm mt-0.5" style="color:${b.ok ? 'var(--success)' : 'var(--warning)'}">${b.val}</div>
     </div>
   `).join('');
 
@@ -2214,6 +2284,8 @@ function renderBOM(res) {
   const tR = Number(state.t_R), bv = Number(state.b_vert), lU = Number(state.l_ueb), tK = Number(state.t_knot);
   const be1 = Number(state.be1), be2 = Number(state.be2), be3 = Number(state.be3);
   const bs1 = Number(state.bs1), bs2 = Number(state.bs2), bs3 = Number(state.bs3);
+  const beo1 = res.beo1, beo2 = res.beo2, beo3 = res.beo3;
+  const bso1 = res.bso1_s, bso2 = res.bso2_s, bso3 = res.bso3_s;
   const nso1 = Math.round(state.nso1), nsu1 = Math.round(state.nsu1);
   const nso2 = Math.round(state.nso2), nsu2 = Math.round(state.nsu2);
   const nso3 = Math.round(state.nso3), nsu3 = Math.round(state.nsu3);
@@ -2221,12 +2293,14 @@ function renderBOM(res) {
   const rhoF = Number(state.rho) / 1e6;
   const bi1 = b1 - 2 * tst, bi1tf = b1 - 2 * ttf, bi2 = b2 - 2 * tst, bi3 = b3 - 2 * tst;
   const hs1 = h1 - tho - thu, hs2 = h2 - tho - thu, hs3 = h3 - tho - thu;
-  const hso1 = Math.min(bs1, be1), hso2 = Math.min(bs2, be2), hso3 = Math.min(bs3, be3);
+  const hso1 = Math.min(bso1, beo1), hso2 = Math.min(bso2, beo2), hso3 = Math.min(bso3, beo3);
+  const hsu1 = Math.min(bs1, be1), hsu2 = Math.min(bs2, be2), hsu3 = Math.min(bs3, be3);
   const fl = (state.f_Loch > 0 && state.f_Loch < 1) ? state.f_Loch : state.f_Loch / 100;
   const keep = Math.max(0, 1 - fl);
   const A0 = res.chambers[0].A, AL = res.chambers[11].A;
   const len2 = lU > 0 ? `${x2 - x1} / +${lU}` : `${x2 - x1}`;
   const len3 = lU > 0 ? `${L - x2} / +${lU}` : `${L - x2}`;
+  const hasBeO = res.be_o_durch > 0, hasBsO = res.bs_o_durch > 0;
 
   const items = [
     [1, 'Deckhaut außen (Abschn. 1)', `Brett ${fmt(tho, 1)} mm`, `${fmt(bi1, 1)} × ${fmt(tho, 1)}`, `${x1}`, 1, ((x1 - 100) * bi1 + 100 * bi1tf) * tho * rhoF, 'außen auf Stringer, ohne Ecküberlappung'],
@@ -2239,17 +2313,17 @@ function renderBOM(res) {
     [8, 'Seitenwände Abschn. 1 (außerh. TF)', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs1, 1)} × ${fmt(tst, 1)}`, `${x1 - 100}`, 2, 2 * (x1 - 100) * hs1 * tst * rhoF, '0–300 (+ 400–x_S1); opt. ±45°-Faser'],
     [9, 'Seitenwände Abschn. 2', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs2, 1)} × ${fmt(tst, 1)}`, `${x2 - x1}`, 2, 2 * (x2 - x1) * hs2 * tst * rhoF, 'opt. ±45°-Faser für extra Schubreserve'],
     [10, 'Seitenwände Abschn. 3', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs3, 1)} × ${fmt(tst, 1)}`, `${L - x2}`, 2, 2 * (L - x2) * hs3 * tst * rhoF, 'opt. ±45°-Faser, plan an Endrippe x = L'],
-    [11, 'Eckstringer Abschn. 1 (Wurzel)', `Leiste ${be1}×${be1}`, `${be1} × ${be1}`, `${x1}`, 4, 4 * x1 * be1 * be1 * rhoF, 'durch Endrippe x=0 plan, bündig an Stufenrippe 1'],
-    [12, 'Eckstringer Abschn. 2', `Leiste ${be2}×${be2}`, `${be2} × ${be2}`, len2, 4, (4 * (x2 - x1) + res.n_eck_k1 * lU) * be2 * be2 * rhoF, 'bündig an Stufenrippe 1 & 2 (kein Überstand im TF)'],
-    [13, 'Eckstringer Abschn. 3 (Spitze)', `Leiste ${be3}×${be3}`, `${be3} × ${be3}`, len3, 4, (4 * (L - x2) + res.n_eck_k2 * lU) * be3 * be3 * rhoF, 'bündig an Stufenrippe 2, durch Endrippe x=L plan'],
-    [14, 'Zwischenstringer Abschn. 1 (o + u)', `Leiste ${bs1}×${bs1}`, `${bs1} × ${hso1}`, `${x1}`, nso1 + nsu1, (nso1 + nsu1) * x1 * bs1 * hso1 * rhoF, 'durch Endrippe x=0 plan, bündig an Stufenrippe 1'],
-    [15, 'Zwischenstringer Abschn. 2', `Leiste ${bs2}×${bs2}`, `${bs2} × ${hso2}`, len2, nso2 + nsu2, ((nso2 + nsu2) * (x2 - x1) + res.n_k1 * lU) * bs2 * hso2 * rhoF, 'bündig an Stufenrippe 1 & 2 (kein Überstand im TF)'],
-    [16, 'Zwischenstringer Abschn. 3 (Spitze ≥ 6 mm)', `Leiste ${bs3}×${bs3}`, `${bs3} × ${hso3}`, len3, nso3 + nsu3, ((nso3 + nsu3) * (L - x2) + res.n_k2 * lU) * bs3 * hso3 * rhoF, '≥ 6 mm, bündig an Stufenrippe 2, durch Endrippe x=L'],
+    [11, 'Eckstringer Abschn. 1 (Wurzel)', hasBeO ? `OG ${beo1} / UG ${be1}` : `Leiste ${be1}×${be1}`, hasBeO ? `${beo1}×${beo1} & ${be1}×${be1}` : `${be1} × ${be1}`, `${x1}`, 4, (2 * beo1 * beo1 + 2 * be1 * be1) * x1 * rhoF, hasBeO ? '2× OG durchgehend 0–800 (1 Stück!), 2× UG bündig x_S1' : 'durch Endrippe x=0 plan, bündig an Stufenrippe 1'],
+    [12, 'Eckstringer Abschn. 2', hasBeO ? `OG ${beo2} / UG ${be2}` : `Leiste ${be2}×${be2}`, hasBeO ? `${beo2}×${beo2} & ${be2}×${be2}` : `${be2} × ${be2}`, len2, 4, ((2 * beo2 * beo2 + 2 * be2 * be2) * (x2 - x1) + res.n_eck_k1 * lU * be2 * be2) * rhoF, hasBeO ? '2× OG läuft durch (Teil von 0–800), 2× UG bündig' : 'bündig an Stufenrippe 1 & 2 (kein Überstand im TF)'],
+    [13, 'Eckstringer Abschn. 3 (Spitze)', hasBeO ? `OG ${beo3} / UG ${be3}` : `Leiste ${be3}×${be3}`, hasBeO ? `${beo3}×${beo3} & ${be3}×${be3}` : `${be3} × ${be3}`, len3, 4, ((2 * beo3 * beo3 + 2 * be3 * be3) * (L - x2) + res.n_eck_k2 * lU * be3 * be3) * rhoF, hasBeO ? '2× OG endet plan x=L, 2× UG bündig an x_S2 & x=L' : 'bündig an Stufenrippe 2, durch Endrippe x=L plan'],
+    [14, 'Zwischenstringer Abschn. 1 (o + u)', hasBsO ? `OG ${bso1} / UG ${bs1}` : `Leiste ${bs1}×${bs1}`, hasBsO ? `${bso1}×${hso1} & ${bs1}×${hsu1}` : `${bs1} × ${hsu1}`, `${x1}`, nso1 + nsu1, (nso1 * bso1 * hso1 + nsu1 * bs1 * hsu1) * x1 * rhoF, hasBsO ? 'OG fluchtend durch Rippen (laufen nur aus), UG bündig' : 'durch Endrippe x=0 plan, bündig an Stufenrippe 1'],
+    [15, 'Zwischenstringer Abschn. 2', hasBsO ? `OG ${bso2} / UG ${bs2}` : `Leiste ${bs2}×${bs2}`, hasBsO ? `${bso2}×${hso2} & ${bs2}×${hsu2}` : `${bs2} × ${hsu2}`, len2, nso2 + nsu2, ((nso2 * bso2 * hso2 + nsu2 * bs2 * hsu2) * (x2 - x1) + res.n_k1 * lU * bs2 * hsu2) * rhoF, hasBsO ? 'OG läuft ohne Stoß bis x_S2 (1 Stück!), UG bündig' : 'bündig an Stufenrippe 1 & 2 (kein Überstand im TF)'],
+    [16, 'Zwischenstringer Abschn. 3 (Spitze ≥ 6 mm)', hasBsO ? `OG ${bso3} / UG ${bs3}` : `Leiste ${bs3}×${bs3}`, hasBsO ? `${bso3}×${hso3} & ${bs3}×${hsu3}` : `${bs3} × ${hsu3}`, len3, nso3 + nsu3, ((nso3 * bso3 * hso3 + nsu3 * bs3 * hsu3) * (L - x2) + res.n_k2 * lU * bs3 * hsu3) * rhoF, '≥ 6 mm, bündig an Stufenrippe 2, durch Endrippe x=L'],
     [17, 'Plane Endrippen (x = 0 & L, netto)', `Brett ${fmt(tR, 1)} mm`, `${b1}×${h1} & ${b3}×${h3}`, `${fmt(tR, 1)} (Dicke)`, 2, ((b1 * h1 - A0) + (b3 * h3 - AL)) * tR * rhoF, 'plane Klebefläche ≥ 1000 mm², Ausschn. f. Str.'],
     [18, 'Massive Stufenrippen (x_S1 & x_S2)', `Brett ${fmt(tR, 1)} mm`, `${Math.round(bi1)}×${Math.round(hs1)} & ${Math.round(bi2)}×${Math.round(hs2)}`, `${fmt(tR, 1)} (Dicke)`, 2, (bi1 * hs1 + bi2 * hs2) * tR * rhoF, '0 % Loch, Stringer enden bündig in Ausschnitten'],
     [19, 'Innenrippen (Pflicht- & reguläre)', `Brett ${fmt(tR, 1)} mm`, `Loch ${state.f_Loch} %`, `${fmt(tR, 1)} (Dicke)`, res.n_int1 + nrib2 + nrib3, (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3) * keep * tR * rhoF, 'inkl. Pflichtrippe 300 mm (u. 400 falls x_S1>400)'],
     [20, 'Schubfeld-Rahmenstringer (Unterk.→Oberk.)', `Leiste ${bv}×${bv}`, `${bv} × ${bv}`, `${Math.round(res.L_rahmen_ges)} ges.`, res.n_v1 + res.n_v2 + res.n_hr1 + res.n_hr2, res.m_Vert, 'vollständig Unterkante→Oberkante + Querriegel'],
-    [21, 'Opt. Längs-Knotenbleche (nur falls l_ueb>0)', `Brett ${fmt(tK / 2, 1)} mm`, `(Δh+b_s) × ${fmt(tK / 2, 1)}`, `${lU}`, lU > 0 ? 2 * (res.n_k1 + res.n_k2) : 0, lU * tK * (res.n_k1 * (res.dh_k1 + hso2) + res.n_k2 * (res.dh_k2 + hso3)) * rhoF, 'bei l_ueb = 0 mm nicht benötigt (0 Stk)']
+    [21, 'Opt. Längs-Knotenbleche (nur falls l_ueb>0)', `Brett ${fmt(tK / 2, 1)} mm`, `(Δh+b_s) × ${fmt(tK / 2, 1)}`, `${lU}`, lU > 0 ? 2 * (res.n_k1 + res.n_k2) : 0, lU * tK * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)) * rhoF, 'bei l_ueb = 0 mm nicht benötigt (0 Stk)']
   ];
   const totStk = items.reduce((s, r) => s + r[5], 0);
   const totMass = items.reduce((s, r) => s + r[6], 0);
@@ -2275,15 +2349,21 @@ function renderBOM(res) {
       <td class="py-1.5 px-2">${Math.abs(totMass - res.m_Balsa) < 0.05 ? '= m_Balsa exakt' : 'prüfen'}</td>
     </tr>`;
 
-  // Aggregate order list dynamically (handles ANY bar size or board thickness!)
+  // Aggregate order list dynamically (splits top continuous vs bottom stepped bars accurately!)
   const barMap = new Map();
   const addBar = (sz, len) => { if (len > 0.1 && sz > 0) barMap.set(sz, (barMap.get(sz) || 0) + len); };
-  addBar(be1, 4 * x1);
-  addBar(be2, 4 * (x2 - x1) + res.n_eck_k1 * lU);
-  addBar(be3, 4 * (L - x2) + res.n_eck_k2 * lU);
-  addBar(bs1, (nso1 + nsu1) * x1);
-  addBar(bs2, (nso2 + nsu2) * (x2 - x1) + res.n_k1 * lU);
-  addBar(bs3, (nso3 + nsu3) * (L - x2) + res.n_k2 * lU);
+  addBar(beo1, 2 * x1);
+  addBar(be1, 2 * x1);
+  addBar(beo2, 2 * (x2 - x1));
+  addBar(be2, 2 * (x2 - x1) + res.n_eck_k1 * lU);
+  addBar(beo3, 2 * (L - x2));
+  addBar(be3, 2 * (L - x2) + res.n_eck_k2 * lU);
+  addBar(bso1, nso1 * x1);
+  addBar(bs1, nsu1 * x1);
+  addBar(bso2, nso2 * (x2 - x1));
+  addBar(bs2, nsu2 * (x2 - x1) + res.n_k1 * lU);
+  addBar(bso3, nso3 * (L - x2));
+  addBar(bs3, nsu3 * (L - x2) + res.n_k2 * lU);
   addBar(bv, res.L_rahmen_ges);
   const barsSorted = [...barMap.entries()].sort((a, b) => b[0] - a[0]);
 
@@ -2299,7 +2379,7 @@ function renderBOM(res) {
   addSheet(ttf, 2 * 100 * hs1);
   addSheet(tst, 2 * ((x1 - 100) * hs1 + (x2 - x1) * hs2 + (L - x2) * hs3));
   addSheet(tR, (b1 * h1 + b3 * h3) + (bi1 * hs1 + bi2 * hs2) + (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3));
-  addSheet(tK / 2, 2 * lU * (res.n_k1 * (res.dh_k1 + hso2) + res.n_k2 * (res.dh_k2 + hso3)));
+  addSheet(tK / 2, 2 * lU * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)));
   const sheetsSorted = [...sheetMap.entries()].sort((a, b) => a[0] - b[0]);
 
   document.getElementById('bomBarsTbody').innerHTML = barsSorted.map(([sz, len]) => {
@@ -2328,7 +2408,7 @@ function renderBOM(res) {
     `Balsabrettchen (100 × 1.000 mm):`,
     ...sheetsSorted.map(([th, cm2]) => `- ${Math.ceil(cm2 * 1.3 / 1000)}× Balsaholz-Brett ${fmt(th, 1)} mm (Nettobedarf ${Math.round(cm2)} cm²)`),
     ``,
-    `Eckdaten Träger: L=${L} mm, b=${b1} mm, h=${h1}→${h2}→${h3} mm (${DIR_LONG[state.stufen_dir]}), A_Stirn=${Math.round(res.A_stirn_1)}/${Math.round(res.A_stirn_3)} mm² (≥ 1.000 mm²), G_W ≈ ${fmt(res.G_W, 1)} g.`,
+    `Eckdaten Träger: L=${L} mm, b=${b1} mm, h=${h1}→${h2}→${h3} mm (${DIR_LONG[state.stufen_dir]}${hasBeO ? ', Durchlauf-Obergurt ohne Stoß' : ''}), Stegabstand ≥ ${fmt(res.gap_min, 1)} mm, A_Stirn=${Math.round(res.A_stirn_1)}/${Math.round(res.A_stirn_3)} mm² (≥ 1.000 mm²), G_W ≈ ${fmt(res.G_W, 1)} g.`,
     `Die vorgegebenen Endplatten übernehmen wir wie angekündigt am Termin des Trägerbaus.`,
     ``,
     `Mit freundlichen Grüßen`,
@@ -2338,8 +2418,8 @@ function renderBOM(res) {
 
   const chkItems = [
     { ok: res.A_stirn_min >= 1000, t: 'Endplatten-Stirnfläche ≥ 1.000 mm²', d: `Wurzel = ${Math.round(res.A_stirn_1)} mm² · Spitze = ${Math.round(res.A_stirn_3)} mm² (Mindestfläche 1.000 mm²).` },
-    { ok: true, t: 'Plane Endrippen & bündige Stringer', d: 'An beiden Enden (x = 0 & L) ebene Endrippe; alle Längsstringer durch die Endrippen hindurchführen und außen plan abfeilen.' },
-    { ok: true, t: 'Ausrichtung der Endplatten (LÖCHER UNTEN!)', d: 'Einspannung & Lasteinleitung mittig im angezeichneten Rechteck aufkleben — Lasteinleitung mit Löchern UNTEN (Gewichte hängen dort!).' },
+    { ok: res.gap_min >= 5.0, warn: res.gap_min < 5.0, t: `Rippen-Stegabstand zwischen Stringerlöchern (min. ${fmt(res.gap_min, 1)} mm)`, d: hasBeO ? `Durchlauf-Obergurt ohne Stoß (Eck ${beo1}×${beo1} über 0–800 mm, Zw.-Stringer ${bso1}×${bso1} auf fester y-Spur); verbleibender Balsasteg zwischen Stringer-Ausschnitten: OG ${fmt(res.gap_o1, 1)} mm, UG min. ${fmt(res.gap_min, 1)} mm.` : `Verbleibender Balsasteg zwischen Stringer-Ausschnitten in den Rippen: OG ${fmt(res.gap_o1, 1)} mm, min. ${fmt(res.gap_min, 1)} mm.` },
+    { ok: true, t: 'Plane Endrippen & Ausrichtung Endplatten (LÖCHER UNTEN!)', d: 'An beiden Enden ebene Endrippe (Stringer durchgehend plan abgefeilt). Einspannung & Lasteinleitung mittig im Rechteck — Lasteinleitung mit Löchern UNTEN!' },
     { ok: res.step_ok, warn: lU <= 0.01 && res.S_Knoten < state.S_min, t: 'Querschnittssprünge bündig + Schubfeld-Rahmen (Unterk.→Oberk.)', d: lU > 0.01 ? `Gestufte Stringer um ${lU} mm durchgesteckt & über Knotenbleche abgestützt (S_Knoten = ${fmt(Math.min(res.S_Knoten, 99), 2)}).` : `Stringer enden bündig an den Stufenrippen (Testfeld 300–400 bleibt 100 % frei!). Stufenrippen durch ${res.n_v1}/${res.n_v2} vert. (${bv}×${bv} mm, Unterkante→Oberkante) + ${res.hrLbl} horiz. Rahmenstringer versteift (T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}).` },
     { ok: true, t: '3-Schritt-Massenmessung im LBL', d: 'Schritt 1: Alle Einzelteile vor Einbau wiegen (Tabelle unten / Blatt 07). Schritt 2: Getrockneter Träger ohne Endplatten. Schritt 3: Mit aufgeklebten Endplatten.' }
   ];
@@ -2405,7 +2485,7 @@ function updateAll() {
   sEl.style.color = (res.S_min_norm >= state.S_min && res.S_Steg >= state.S_min_steg && res.step_ok) ? 'var(--success)' : 'var(--error)';
   document.getElementById('kpiSafetySub').textContent = `Rahmen ${res.n_v1}/${res.n_v2}v+${res.hrLbl}h×${state.b_vert} · S_Rip=${fmt(Math.min(res.S_Knoten, 99), 2)}`;
   document.getElementById('kpiGeo').textContent = `${state.h1}→${state.h2}→${state.h3} mm`;
-  document.getElementById('kpiGeoSub').textContent = `A_St=${Math.round(res.A_stirn_3)} · h_R=${fmt(res.hR_min, 1)} · Zw3=${state.bs3}`;
+  document.getElementById('kpiGeoSub').textContent = `Steg≥${fmt(res.gap_min, 1)} · h_R=${fmt(res.hR_min, 1)} · A_St=${Math.round(res.A_stirn_3)}`;
 
   const checks = [
     { lbl: 'S_Zug', val: fmt(res.S_Zug, 2), ok: res.S_Zug >= state.S_min },
@@ -2415,7 +2495,7 @@ function updateAll() {
     { lbl: 'S_Steg', val: fmt(res.S_Steg, 2), ok: res.S_Steg >= state.S_min_steg },
     { lbl: state.l_ueb > 0.01 ? 'S_Knoten' : 'S_Rippe', val: fmt(Math.min(res.S_Knoten, 99), 2), ok: res.S_Knoten >= state.S_min, warn: state.l_ueb <= 0.01 && res.S_Knoten < state.S_min },
     { lbl: 'TF < Neb', val: `${fmt(res.m_beul_active, 1)}/${res.minOtherWeb ? fmt(res.minOtherWeb.m_beul_web, 1) : '—'}`, ok: res.m_beul_active < state.m_Pruef && res.tfFirst },
-    { lbl: 'A_Stirn', val: `${Math.round(res.A_stirn_min)} mm²`, ok: res.A_stirn_min >= 1000 },
+    { lbl: 'Stegabst.', val: `${fmt(res.gap_min, 1)} mm`, ok: res.gap_min >= 5.0, warn: res.gap_min < 5.0 && res.gap_min >= 2.0 },
     { lbl: 'w_Timo', val: `${fmt(res.w_ges, 2)} mm`, ok: res.w_ges >= 20 }
   ];
   document.getElementById('miniChecks').innerHTML = checks.map(c => `
@@ -2501,6 +2581,7 @@ function init() {
   renderSliderGroup('ctrlGroupGeo', CONTROL_SPECS.geo);
   renderSliderGroup('ctrlGroupRibs', CONTROL_SPECS.ribs);
   renderSliderGroup('ctrlGroupWalls', CONTROL_SPECS.walls);
+  renderSliderGroup('ctrlTopDurch', CONTROL_SPECS.topDurch);
   renderSliderGroup('ctrlSec1', CONTROL_SPECS.sec1);
   renderSliderGroup('ctrlSec2', CONTROL_SPECS.sec2);
   renderSliderGroup('ctrlSec3', CONTROL_SPECS.sec3);
@@ -2627,10 +2708,10 @@ function init() {
     const r = lastResult;
     const txt = [
       `Variante: ${activePresetCode} (${DIR_LONG[state.stufen_dir]})`,
-      `Stufen: x=${state.x_S1}/${state.x_S2} mm | h=${state.h1}→${state.h2}→${state.h3} mm | b=${state.b1}→${state.b2}→${state.b3} mm | A_Stirn=${Math.round(r.A_stirn_1)}/${Math.round(r.A_stirn_3)} mm²`,
+      `Stufen: x=${state.x_S1}/${state.x_S2} mm | h=${state.h1}→${state.h2}→${state.h3} mm | b=${state.b1}→${state.b2}→${state.b3} mm | Stegabstand≥${fmt(r.gap_min,1)} mm | A_Stirn=${Math.round(r.A_stirn_1)}/${Math.round(r.A_stirn_3)} mm²`,
       `Rippen: n_vor=${state.n_vor}, n_rib2=${state.n_rib2}, n_rib3=${state.n_rib3}, t_R=${state.t_R} mm, Loch=${state.f_Loch}%, Rahmen=${r.n_v1}/${r.n_v2}v+${r.hrLbl}h×${state.b_vert}, l_ueb=${state.l_ueb} mm`,
       `Außenhäute: t_ho=${state.t_ho}, t_hu=${state.t_hu}, t_Steg=${state.t_st}, t_TF=${state.t_st_tf} mm`,
-      `Stringer: Eck=${state.be1}/${state.be2}/${state.be3} | Zw.o=${state.nso1}/${state.nso2}/${state.nso3} | Zw.u=${state.nsu1}/${state.nsu2}/${state.nsu3} | b_s=${state.bs1}/${state.bs2}/${state.bs3}`,
+      `Stringer: Durchlauf-OG=${r.be_o_durch}/${r.bs_o_durch} | Eck(UG)=${state.be1}/${state.be2}/${state.be3} | Zw.o=${state.nso1}/${state.nso2}/${state.nso3} | Zw.u=${state.nsu1}/${state.nsu2}/${state.nsu3} | b_s(UG)=${state.bs1}/${state.bs2}/${state.bs3}`,
       `Ergebnis: G_W=${fmt(r.G_W_eff,2)} g | Score=${fmt(r.Score_eff,2)} | w_Timo=${fmt(r.w_ges,2)} mm (M=${fmt(r.w_M,2)}+Q=${fmt(r.w_Q,2)}, κ=${fmt(r.kappa_min,3)}) | TF=${fmt(r.m_beul_active,2)} kg | S_Z/D=${fmt(r.S_min_norm,2)} | S_Steg=${fmt(r.S_Steg,2)} | ${state.l_ueb > 0.01 ? 'S_Knoten' : 'S_Rippe'}=${fmt(r.S_Knoten,2)}`
     ].join('\n');
     navigator.clipboard?.writeText(txt).then(() => {
