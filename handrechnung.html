@@ -591,26 +591,83 @@
     </div>
   </section>
 
-  <!-- 9. BESTELLLISTE -->
+  <!-- 9. MATERIALBEDARF, ZUSCHNITT & BESTELLLISTE -->
   <section class="sec">
-    <h2><span>9. Vereinfachte Materialbestellung (Frist: 03.12.2026)</span> <span class="ref">Blatt 07 · +30 % Verschnitt</span></h2>
+    <h2><span>9. Materialbedarf, Zuschnittplan &amp; Bestellung</span> <span class="ref">Halbzeuge 1.000 mm · Frist 03.12.2026</span></h2>
+
+    <h3>9.1 Herleitung je Bauteilgruppe (alle Einzelteile netto)</h3>
+    <table>
+      <thead>
+        <tr><th class="l">Halbzeug</th><th class="l">Bauteile &amp; Position</th><th>Einzelmaß [mm]</th><th>Stk</th><th>Netto-Bedarf</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l" rowspan="6"><b>Leiste 8&times;8 mm</b><br><span class="note">Länge 1.000 mm</span></td>
+            <td class="l">Obergurt Eckstringer (durchgehend 0&ndash;800)</td><td>8&times;8 &times; 800</td><td class="c">2</td><td>1.600 mm</td></tr>
+        <tr><td class="l">Obergurt Zwischenstringer A1 (0&ndash;400)</td><td>8&times;8 &times; 400</td><td class="c">2</td><td>800 mm</td></tr>
+        <tr><td class="l">Untergurt Eck- + Zwischenstringer A1 (0&ndash;400)</td><td>8&times;8 &times; 400</td><td class="c">4</td><td>1.600 mm</td></tr>
+        <tr><td class="l">Untergurt Eck- + Zwischenstringer A2 (400&ndash;600)</td><td>8&times;8 &times; 200</td><td class="c">3</td><td>600 mm</td></tr>
+        <tr><td class="l">Untergurt Eck- + Zwischenstringer A3 (600&ndash;800)</td><td>8&times;8 &times; 200</td><td class="c">3</td><td>600 mm</td></tr>
+        <tr><td class="l">Stufenrahmen: S1 (4&times;61 + 3&times;20) &amp; S2 (3&times;50 + 3&times;28)</td><td>8&times;8 &times; 20&ndash;61</td><td class="c">13</td><td>538 mm</td></tr>
+        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsa-Vierkantleiste 8&times;8 mm</b></td><td class="c"><b>27 Teile</b></td><td><b>5.738 mm</b></td></tr>
+
+        <tr><td class="l" rowspan="5"><b>Brett 1,0 mm</b><br><span class="note">1.000 &times; 100 mm<br>(Faser längs)</span></td>
+            <td class="l">Deckhaut durchgehend (0&ndash;800)</td><td>800 &times; 52</td><td class="c">1</td><td>416 cm²</td></tr>
+        <tr><td class="l">Bodenhaut gestuft: A1 (400&times;52) + A2/A3 (2&times; 200&times;52)</td><td>400 / 200 &times; 52</td><td class="c">3</td><td>416 cm²</td></tr>
+        <tr><td class="l">Seitenwände A1 außerhalb TF (0&ndash;300, links &amp; rechts)</td><td>300 &times; 61</td><td class="c">2</td><td>366 cm²</td></tr>
+        <tr><td class="l">Seitenwände A2 (400&ndash;600, links &amp; rechts)</td><td>200 &times; 50</td><td class="c">2</td><td>200 cm²</td></tr>
+        <tr><td class="l">Seitenwände A3 (600&ndash;800, links &amp; rechts)</td><td>200 &times; 38</td><td class="c">2</td><td>152 cm²</td></tr>
+        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsabrett 1,0 mm</b></td><td class="c"><b>10 Teile</b></td><td><b>1.550 cm²</b></td></tr>
+
+        <tr><td class="l"><b>Brett 0,8 mm</b><br><span class="note">1.000 &times; 100 mm</span></td>
+            <td class="l">Seitenwände Testfeld (x = 300&ndash;400, links &amp; rechts)</td><td>100 &times; 61</td><td class="c">2</td><td><b>122 cm²</b></td></tr>
+
+        <tr><td class="l" rowspan="3"><b>Brett 2,0 mm</b><br><span class="note">1.000 &times; 100 mm</span></td>
+            <td class="l">Plane Endrippen voll (Wurzel 54&times;63, Spitze 54&times;40)</td><td>54 &times; 63 / 40</td><td class="c">2</td><td>55,6 cm²</td></tr>
+        <tr><td class="l">Massive Stufenrippen voll (x = 400 &amp; 600)</td><td>52 &times; 61 / 50</td><td class="c">2</td><td>57,7 cm²</td></tr>
+        <tr><td class="l">Innenrippen (3&times; 52&times;61, 1&times; 52&times;50, 1&times; 52&times;38; vor Ausschnitt)</td><td>52 &times; 38&ndash;61</td><td class="c">5</td><td>140,9 cm²</td></tr>
+        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsabrett 2,0 mm (Brutto-Zuschnittfläche)</b></td><td class="c"><b>9 Rippen</b></td><td><b>254,3 cm²</b></td></tr>
+      </tbody>
+    </table>
+
+    <h3>9.2 Realer Zuschnitt auf 1.000-mm-Halbzeuge (inkl. ~3 mm Schnittzugabe)</h3>
     <div class="grid2">
       <div class="mini-box">
-        <strong>Vierkantleisten (1.000 mm) &mdash; nur 1 Größe!</strong>
+        <strong>Leisten 8&times;8 &times; 1.000 mm (7 Stangen netto)</strong>
         <ul>
-          <li><b>Balsa-Leiste 8&times;8 mm:</b> 5.738 mm netto &rarr; <b>8 Stangen</b> &agrave; 1.000 mm</li>
-          <li>(5.200 mm Längsstringer + 538 mm Stufenrahmen; keine 7&times;7 / 6&times;6 nötig)</li>
+          <li><b>Stange 1:</b> 800 + 3&times;61 = 983 mm</li>
+          <li><b>Stange 2:</b> 800 + 61 + 2&times;50 + 20 = 981 mm</li>
+          <li><b>Stange 3:</b> 2&times;400 + 50 + 3&times;28 + 2&times;20 = 974 mm</li>
+          <li><b>Stange 4 &amp; 5:</b> je 2&times;400 = 800 mm (Rest 197 mm)</li>
+          <li><b>Stange 6:</b> 4&times;200 = 800 mm &middot; <b>Stange 7:</b> 2&times;200 = 400 mm</li>
+          <li><i>Hinweis:</i> 400 + 400 + 200 = 1.000 mm lässt keinen Sägeschnitt zu &rarr; real <b>7 Stangen min.</b>, mit Reserve/Auswahl <b>9 Stangen</b>.</li>
         </ul>
       </div>
       <div class="mini-box">
-        <strong>Balsabrettchen (100&times;1.000 mm) &mdash; nur 3 Dicken</strong>
+        <strong>Bretter 1.000 &times; 100 mm (Faser längs)</strong>
         <ul>
-          <li><b>Brett 0,8 mm (Testfeld):</b> 122 cm² netto &rarr; <b>1 Brett</b></li>
-          <li><b>Brett 1,0 mm (Deck-, Bodenhaut &amp; Stege):</b> 1.551 cm² netto &rarr; <b>3 Bretter</b></li>
-          <li><b>Brett 2,0 mm (alle 9 Rippen):</b> 213 cm² netto &rarr; <b>1 Brett</b></li>
+          <li><b>1,0 mm &ndash; Brett 1:</b> Deckhaut (800&times;52) + daneben im 46-mm-Rest beide Seitenwände A3 (2&times; 200&times;38)</li>
+          <li><b>1,0 mm &ndash; Brett 2:</b> Boden A1 (400&times;52) + Wand A1 L (300&times;61) + Boden A2 (200&times;52) = 900 mm</li>
+          <li><b>1,0 mm &ndash; Brett 3:</b> Wand A1 R (300&times;61) + Boden A3 (200&times;52) + Wände A2 L/R (2&times; 200&times;50) = 900 mm</li>
+          <li><i>Reserve 1,0 mm:</i> min. <b>3 Bretter</b>, sinnvoll <b>4 Bretter</b> (bei 45°-Stegfaser: <b>5 Bretter</b>).</li>
+          <li><b>0,8 mm (TF):</b> 2&times; (100&times;61) &rarr; <b>1 Brett</b> (reicht locker inkl. Reserve).</li>
+          <li><b>2,0 mm (Rippen):</b> 9 Rippen hintereinander &approx; 500 mm &rarr; <b>1 Brett</b> (mit Bruchreserve <b>2 Bretter</b>).</li>
         </ul>
       </div>
     </div>
+
+    <h3>9.3 Bestellübersicht &amp; Shop-Abgleich (Balsabar + Zweitquelle)</h3>
+    <table>
+      <thead>
+        <tr><th class="l">Material</th><th>Min. (Zuschnitt)</th><th>Bestellmenge (mit Reserve)</th><th class="l">Balsabar-Shop (Art.-Nr. / Preis)</th><th class="l">Hinweis Bezug</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="l"><b>Balsa-Vierkantleiste 1000&times;8&times;8 mm</b></td><td class="c">7 Stk</td><td class="c"><b>9 Stk</b></td><td class="l"><code>BVL08-08</code> (0,86 &euro;/Stk)</td><td class="l">bei Balsabar lieferbar (1&ndash;2 Tage)</td></tr>
+        <tr><td class="l"><b>Balsabrett 1000&times;100&times;1,0 mm</b></td><td class="c">3 Stk</td><td class="c"><b>4 Stk</b> (5 bei 45°)</td><td class="l"><code>BB01</code> (1,75 &euro;) / Sonderp. <code>AVK114</code> (1,19 &euro;)</td><td class="l"><code>BB01</code> z.Zt. bald wieder da; <code>AVK114</code> &gt;1.000 Stk auf Lager</td></tr>
+        <tr><td class="l"><b>Balsabrett 1000&times;100&times;0,8 mm</b> (Testfeld)</td><td class="c">1 Stk</td><td class="c"><b>1&ndash;2 Stk</b></td><td class="l"><i>nicht im Balsabar-Sortiment</i></td><td class="l">über Zweitquelle bestellen (Balsabar erst ab 1,0 mm)</td></tr>
+        <tr><td class="l"><b>Balsabrett 1000&times;100&times;2,0 mm</b> (Rippen)</td><td class="c">1 Stk</td><td class="c"><b>2 Stk</b></td><td class="l"><code>BB02</code> (2,19 &euro;/Stk)</td><td class="l">bei Balsabar lieferbar (1&ndash;2 Tage)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Zusätzlich im LBL vorhanden bzw. benötigt: Weißleim (PVAc) und die vorgegebenen Prüfstand-Endplatten (x = 0 und x = 800 mm).</p>
   </section>
 
 </div>
