@@ -92,7 +92,7 @@ STYLE = {
     "Haeute":   (10, 36),   # Layer 10, helles Balsa-Gelb/Beige
     "Stege":    (20, 78),   # Layer 20, Ocker/Sand
     "Testfeld": (25, 211),  # Layer 25, Blau (Testfeld 0,8 mm hervorgehoben)
-    "Stringer": (30, 181),  # Layer 30, Warm-Braun/Orange (8x8 Leisten)
+    "Stringer": (30, 181),  # Layer 30, Magenta/Rosa (8x8 Leisten)
     "Rippen":   (40, 108),  # Layer 40, Grün (2,0 mm Rippen)
     "Rahmen":   (50, 186),  # Layer 50, Rot-Orange (8x8 Stufenrahmen)
 }
@@ -300,8 +300,12 @@ def main():
 
     # ------------------------------------------------------------------
     # Schritt 4: Längsstringer 8x8 mm (Layer 30)
-    #   Obergurt: 2x Eck durchgehend 0..800 mm, 2x Zwischen 0..x_S1-t_R/2
-    #   Untergurt: A1 (4x), A2 (3x), A3 (3x) bündig an Stufenrippen
+    #   Alle Stringer laufen durch Ausschnitte in ihren begrenzenden Rippen
+    #   und enden bündig (flush) mit der jeweiligen Außenfläche der Rippe:
+    #   - Obergurt: 2x Eck 0..800 mm, 2x Zwischen 0..x_S1+t_R/2 (flush an Rippe 400 +X)
+    #   - Untergurt A1 (4x): 0 .. x_S1+t_R/2           (flush an Rippe 000 -X & Rippe 400 +X)
+    #   - Untergurt A2 (3x): x_S1-t_R/2 .. x_S2+t_R/2  (flush an Rippe 400 -X & Rippe 600 +X)
+    #   - Untergurt A3 (3x): x_S2-t_R/2 .. L_kasten    (flush an Rippe 600 -X & Rippe 800 +X)
     # ------------------------------------------------------------------
     _, b_og_eL = create_param_block(
         work_part, unit_mm, "Str_OG_Eck_L",
@@ -316,12 +320,12 @@ def main():
     _, b_og_zL = create_param_block(
         work_part, unit_mm, "Str_OG_Zw1_L",
         "0", "y4_2", "z_og0",
-        "x_S1 - t_R/2", "b_str", "b_str", "Stringer"
+        "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
     )
     _, b_og_zR = create_param_block(
         work_part, unit_mm, "Str_OG_Zw1_R",
         "0", "y4_3", "z_og0",
-        "x_S1 - t_R/2", "b_str", "b_str", "Stringer"
+        "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
     )
 
     str_ug_a1 = []
@@ -329,7 +333,7 @@ def main():
         _, body = create_param_block(
             work_part, unit_mm, f"Str_UG_A1_{idx}",
             "0", y_sym, "z_ug1_0",
-            "x_S1 - t_R/2", "b_str", "b_str", "Stringer"
+            "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
         )
         str_ug_a1.append(body)
 
@@ -337,8 +341,8 @@ def main():
     for idx, y_sym in enumerate(["y3_1", "y3_2", "y3_3"], 1):
         _, body = create_param_block(
             work_part, unit_mm, f"Str_UG_A2_{idx}",
-            "x_S1 + t_R/2", y_sym, "z_ug2_0",
-            "x_S2 - x_S1 - t_R", "b_str", "b_str", "Stringer"
+            "x_S1 - t_R/2", y_sym, "z_ug2_0",
+            "x_S2 - x_S1 + t_R", "b_str", "b_str", "Stringer"
         )
         str_ug_a2.append(body)
 
@@ -346,8 +350,8 @@ def main():
     for idx, y_sym in enumerate(["y3_1", "y3_2", "y3_3"], 1):
         _, body = create_param_block(
             work_part, unit_mm, f"Str_UG_A3_{idx}",
-            "x_S2 + t_R/2", y_sym, "z_ug3_0",
-            "L_kasten - x_S2 - t_R/2", "b_str", "b_str", "Stringer"
+            "x_S2 - t_R/2", y_sym, "z_ug3_0",
+            "L_kasten - x_S2 + t_R/2", "b_str", "b_str", "Stringer"
         )
         str_ug_a3.append(body)
 
@@ -423,10 +427,11 @@ def main():
     #   - 50-%-Erleichterungsloch nur in den 5 Innenrippen
     #   - Exakte 8x8-Stringerdurchbrüche per Boolescher Subtraktion (KeepTool=True)
     # ------------------------------------------------------------------
-    str_pass_a1   = [b_og_eL, b_og_eR, b_og_zL, b_og_zR] + str_ug_a1
-    str_pass_step = [b_og_eL, b_og_eR]
-    str_pass_a2   = [b_og_eL, b_og_eR] + str_ug_a2
-    str_pass_a3   = [b_og_eL, b_og_eR] + str_ug_a3
+    str_pass_a1 = [b_og_eL, b_og_eR, b_og_zL, b_og_zR] + str_ug_a1
+    str_pass_s1 = [b_og_eL, b_og_eR, b_og_zL, b_og_zR] + str_ug_a1 + str_ug_a2
+    str_pass_a2 = [b_og_eL, b_og_eR] + str_ug_a2
+    str_pass_s2 = [b_og_eL, b_og_eR] + str_ug_a2 + str_ug_a3
+    str_pass_a3 = [b_og_eL, b_og_eR] + str_ug_a3
 
     rib_specs = [
         # (name, x_orig, z_orig, dz, has_cutout, loch_h_expr, hR_expr, passing_stringers)
@@ -434,9 +439,9 @@ def main():
         ("Rippe_100_Innen_A1",    "100 - t_R/2",    "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
         ("Rippe_200_Innen_A1",    "200 - t_R/2",    "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
         ("Rippe_300_Pflicht_TF",  "x_tf0 - t_R/2",  "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
-        ("Rippe_400_Stufe1",      "x_S1 - t_R/2",   "z_b1 + t_hu", "h_st1", False, None,      None,  str_pass_step),
+        ("Rippe_400_Stufe1",      "x_S1 - t_R/2",   "z_b1 + t_hu", "h_st1", False, None,      None,  str_pass_s1),
         ("Rippe_500_Innen_A2",    "(x_S1+x_S2)/2 - t_R/2", "z_b2 + t_hu", "h_st2", True, "loch_h2", "hR2", str_pass_a2),
-        ("Rippe_600_Stufe2",      "x_S2 - t_R/2",   "z_b2 + t_hu", "h_st2", False, None,      None,  str_pass_step),
+        ("Rippe_600_Stufe2",      "x_S2 - t_R/2",   "z_b2 + t_hu", "h_st2", False, None,      None,  str_pass_s2),
         ("Rippe_700_Innen_A3",    "(x_S2+L_kasten)/2 - t_R/2", "z_b3 + t_hu", "h_st3", True, "loch_h3", "hR3", str_pass_a3),
         ("Rippe_800_End_Spitze",  "L_kasten - t_R", "z_b3 + t_hu", "h_st3", False, None,      None,  str_pass_a3),
     ]
@@ -479,8 +484,8 @@ def main():
         pass
 
     lw.WriteLine("FERTIG! 52 benannte Volumenkörper auf Layern 10/20/25/30/40/50 angelegt.")
-    lw.WriteLine("Tipp: Drücke Strg+E (Ausdrücke), um b, h1, h2, h3, t_tf usw. parametrisch zu ändern.")
-    lw.WriteLine("Tipp FEM (Simcenter 3D): Layer 10/20/25/40 als 2D-Mittelflächen (MAT8), Layer 30/50 als Hex-Solids vernetzen.")
+    lw.WriteLine("Hinweis: Mit Strg+E (Expressions) lassen sich b, h1, h2, h3, t_tf usw. parametrisch anpassen.")
+    lw.WriteLine("Hinweis FEM (Simcenter 3D): Layer 10/20/25/40 als 2D-Mittelflächen (MAT8), Layer 30/50 als Hex-Solids vernetzen.")
 
 
 if __name__ == "__main__":
