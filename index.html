@@ -2368,19 +2368,34 @@ function renderBOM(res) {
   const barsSorted = [...barMap.entries()].sort((a, b) => b[0] - a[0]);
 
   const sheetMap = new Map();
+  const wideLenMap = new Map();
   const addSheet = (th, areaMm2) => {
     if (areaMm2 <= 0.1 || th <= 0) return;
     const key = Math.round(th * 10) / 10;
     sheetMap.set(key, (sheetMap.get(key) || 0) + areaMm2 / 100); // cm²
   };
+  const addWide = (th, widthMm, lenMm) => {
+    if (widthMm < 49.5 || lenMm <= 0.1 || th <= 0) return;
+    const key = Math.round(th * 10) / 10;
+    wideLenMap.set(key, (wideLenMap.get(key) || 0) + lenMm); // mm Streifen >= 50 mm Breite
+  };
   const skinArea = ((x1 - 100) * bi1 + 100 * bi1tf) + (x2 - x1) * bi2 + (L - x2) * bi3;
   addSheet(tho, skinArea);
   addSheet(thu, skinArea);
+  addWide(tho, bi1, x1); addWide(tho, bi2, x2 - x1); addWide(tho, bi3, L - x2);
+  addWide(thu, bi1, x1); addWide(thu, bi2, x2 - x1); addWide(thu, bi3, L - x2);
   addSheet(ttf, 2 * 100 * hs1);
+  addWide(ttf, hs1, 200);
   addSheet(tst, 2 * ((x1 - 100) * hs1 + (x2 - x1) * hs2 + (L - x2) * hs3));
+  addWide(tst, hs1, 2 * (x1 - 100)); addWide(tst, hs2, 2 * (x2 - x1)); addWide(tst, hs3, 2 * (L - x2));
   addSheet(tR, (b1 * h1 + b3 * h3) + (bi1 * hs1 + bi2 * hs2) + (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3));
   addSheet(tK / 2, 2 * lU * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)));
   const sheetsSorted = [...sheetMap.entries()].sort((a, b) => a[0] - b[0]);
+  const sheetCnt = (th, cm2) => {
+    const minWide = Math.ceil((wideLenMap.get(th) || 0) / 1000);
+    const byArea = Math.ceil(cm2 * 1.3 / 1000);
+    return Math.max(byArea, minWide >= 2 ? minWide + 1 : 1);
+  };
 
   document.getElementById('bomBarsTbody').innerHTML = barsSorted.map(([sz, len]) => {
     const cnt = Math.ceil(len * 1.3 / 1000);
@@ -2388,7 +2403,7 @@ function renderBOM(res) {
   }).join('');
 
   document.getElementById('bomSheetsTbody').innerHTML = sheetsSorted.map(([th, cm2]) => {
-    const cnt = Math.ceil(cm2 * 1.3 / 1000);
+    const cnt = sheetCnt(th, cm2);
     return `<tr class="border-b border-[var(--border)]"><td class="py-1 px-2 font-medium">Balsa-Brett ${fmt(th, 1)} mm</td><td class="py-1 px-2 text-right font-mono">${Math.round(cm2).toLocaleString('de-DE')}</td><td class="py-1 px-2 text-right font-bold" style="color:var(--primary)">${cnt} × (100×1000)</td></tr>`;
   }).join('');
 
@@ -2400,13 +2415,13 @@ function renderBOM(res) {
     ``,
     `Sehr geehrter Herr Prof. Linke,`,
     ``,
-    `anbei unsere gewünschte Balsaholz-Teileliste für Gruppe 5 (Variante ${varLabel}, inkl. ca. 30 % Verschnitt):`,
+    `anbei unsere gewünschte Balsaholz-Teileliste für Gruppe 5 (Variante ${varLabel}, inkl. realem 100-mm-Zuschnitt & Reserve):`,
     ``,
     `Vierkantleisten (Länge 1.000 mm):`,
     ...barsSorted.map(([sz, len]) => `- ${Math.ceil(len * 1.3 / 1000)}× Balsaholz-Leiste ${sz} × ${sz} mm (Nettobedarf ${Math.round(len)} mm)`),
     ``,
     `Balsabrettchen (100 × 1.000 mm):`,
-    ...sheetsSorted.map(([th, cm2]) => `- ${Math.ceil(cm2 * 1.3 / 1000)}× Balsaholz-Brett ${fmt(th, 1)} mm (Nettobedarf ${Math.round(cm2)} cm²)`),
+    ...sheetsSorted.map(([th, cm2]) => `- ${sheetCnt(th, cm2)}× Balsaholz-Brett ${fmt(th, 1)} mm (Nettobedarf ${Math.round(cm2)} cm²)`),
     ``,
     `Eckdaten Träger: L=${L} mm, b=${b1} mm, h=${h1}→${h2}→${h3} mm (${DIR_LONG[state.stufen_dir]}${hasBeO ? ', Durchlauf-Obergurt ohne Stoß' : ''}), Stegabstand ≥ ${fmt(res.gap_min, 1)} mm, A_Stirn=${Math.round(res.A_stirn_1)}/${Math.round(res.A_stirn_3)} mm² (≥ 1.000 mm²), G_W ≈ ${fmt(res.G_W, 1)} g.`,
     `Die vorgegebenen Endplatten übernehmen wir wie angekündigt am Termin des Trägerbaus.`,
