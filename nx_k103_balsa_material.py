@@ -120,9 +120,10 @@ EXCLUDE_TOKENS = (
 # Exakte Kandidatenlisten für NX 12 bis NX 2412 / Designcenter NX 2606
 EXACT_CANDIDATES = {
     "rho": [
-        "MassDensityConstant", "MassDensity", "DensityConstant", "Density",
+        "MassDensity", "MassDensityConstant", "DensityConstant", "Density",
     ],
     "E1": [
+        "YoungsModulus",
         "YoungsModulus1Constant", "YoungsModulusE1Constant", "YoungsModulus11Constant",
         "YoungsModulusXConstant", "YoungsModulusXXConstant",
         "YoungsModulusConstant1", "YoungsModulusConstantE1", "YoungsModulusConstantX",
@@ -131,22 +132,25 @@ EXACT_CANDIDATES = {
         "ElasticModulus1Constant", "ElasticModulus1", "E1Constant", "E1",
     ],
     "E2": [
+        "YoungsModulus2",
         "YoungsModulus2Constant", "YoungsModulusE2Constant", "YoungsModulus22Constant",
         "YoungsModulusYConstant", "YoungsModulusYYConstant",
         "YoungsModulusConstant2", "YoungsModulusConstantE2", "YoungsModulusConstantY",
-        "YoungsModulus2", "YoungsModulusE2", "YoungsModulus22",
+        "YoungsModulusE2", "YoungsModulus22",
         "YoungsModulusY", "YoungsModulusYY",
         "ElasticModulus2Constant", "ElasticModulus2", "E2Constant", "E2",
     ],
     "E3": [
+        "YoungsModulus3",
         "YoungsModulus3Constant", "YoungsModulusE3Constant", "YoungsModulus33Constant",
         "YoungsModulusZConstant", "YoungsModulusZZConstant",
         "YoungsModulusConstant3", "YoungsModulusConstantE3", "YoungsModulusConstantZ",
-        "YoungsModulus3", "YoungsModulusE3", "YoungsModulus33",
+        "YoungsModulusE3", "YoungsModulus33",
         "YoungsModulusZ", "YoungsModulusZZ",
         "ElasticModulus3Constant", "ElasticModulus3", "E3Constant", "E3",
     ],
     "nu12": [
+        "PoissonsRatio",
         "PoissonsRatio12Constant", "PoissonsRatioNU12Constant", "PoissonsRatioXYConstant",
         "PoissonsRatioConstant12", "PoissonsRatioConstantNU12", "PoissonsRatioConstantXY",
         "PoissonsRatio12", "PoissonsRatioNU12", "PoissonsRatioXY",
@@ -159,6 +163,7 @@ EXACT_CANDIDATES = {
         "NU21Constant", "Nu21Constant", "NU21", "Nu21",
     ],
     "nu13": [
+        "PoissonsRatio3",
         "PoissonsRatio13Constant", "PoissonsRatioNU13Constant", "PoissonsRatioXZConstant",
         "PoissonsRatioConstant13", "PoissonsRatioConstantNU13", "PoissonsRatioConstantXZ",
         "PoissonsRatio13", "PoissonsRatioNU13", "PoissonsRatioXZ",
@@ -171,6 +176,7 @@ EXACT_CANDIDATES = {
         "NU31Constant", "Nu31Constant", "NU31", "Nu31",
     ],
     "nu23": [
+        "PoissonsRatio2",
         "PoissonsRatio23Constant", "PoissonsRatioNU23Constant", "PoissonsRatioYZConstant",
         "PoissonsRatioConstant23", "PoissonsRatioConstantNU23", "PoissonsRatioConstantYZ",
         "PoissonsRatio23", "PoissonsRatioNU23", "PoissonsRatioYZ",
@@ -183,18 +189,21 @@ EXACT_CANDIDATES = {
         "NU32Constant", "Nu32Constant", "NU32", "Nu32",
     ],
     "G12": [
+        "ShearModulus",
         "ShearModulus12Constant", "ShearModulusG12Constant", "ShearModulusXYConstant",
         "ShearModulusConstant12", "ShearModulusConstantG12", "ShearModulusConstantXY",
         "ShearModulus12", "ShearModulusG12", "ShearModulusXY",
         "G12Constant", "G12",
     ],
     "G13": [
+        "ShearModulus2",
         "ShearModulus13Constant", "ShearModulusG13Constant", "ShearModulusXZConstant",
         "ShearModulusConstant13", "ShearModulusConstantG13", "ShearModulusConstantXZ",
         "ShearModulus13", "ShearModulusG13", "ShearModulusXZ",
         "G13Constant", "G13",
     ],
     "G23": [
+        "ShearModulus3",
         "ShearModulus23Constant", "ShearModulusG23Constant", "ShearModulusYZConstant",
         "ShearModulusConstant23", "ShearModulusConstantG23", "ShearModulusConstantYZ",
         "ShearModulus23", "ShearModulusG23", "ShearModulusYZ",
@@ -231,14 +240,17 @@ EXACT_CANDIDATES = {
         "StrengthLimitCompression3",
     ],
     "S12": [
+        "MaxInPlaneShearStress",
         "ShearStressLimit12", "ShearStressLimitXY", "ShearStrength12",
         "ShearStrengthXY", "StrengthLimitShear12",
     ],
     "S13": [
+        "ShearStress13",
         "ShearStressLimit13", "ShearStressLimitXZ", "ShearStrength13",
         "ShearStrengthXZ", "StrengthLimitShear13",
     ],
     "S23": [
+        "ShearStress23",
         "ShearStressLimit23", "ShearStressLimitYZ", "ShearStrength23",
         "ShearStrengthYZ", "StrengthLimitShear23",
     ],
@@ -489,7 +501,8 @@ def upsert_orthotropic_material(work_part, spec, ortho_type, unit_density, unit_
     existing = find_existing_material(mat_mgr, spec["name"])
 
     if existing is not None:
-        existing_type = getattr(existing, "MaterialType", None)
+        get_mt = getattr(existing, "GetMaterialType", None)
+        existing_type = get_mt() if callable(get_mt) else getattr(existing, "MaterialType", None)
         if existing_type is not None and existing_type != ortho_type:
             lw.WriteLine(
                 f"  ! WARNUNG: Bestehendes Material '{spec['name']}' hat Typ {existing_type} "
@@ -545,7 +558,19 @@ def upsert_orthotropic_material(work_part, spec, ortho_type, unit_density, unit_
             else:
                 missing_core.append(f"{lid} [Fehler bei '{key}': {method}]")
 
-        # Querkontraktionszahlen: automatisch Major (nu12/nu13/nu23) oder Minor (nu21/nu31/nu32) passend zur NX-Konvention
+        # PoissonsRatioType auslesen (NX-Standard: 0 = Major NU12/NU13/NU23, 1 = Minor NU21/NU31/NU32)
+        pr_type = None
+        if "PoissonsRatioType" in all_prop_names:
+            try:
+                pr_type = prop_table.GetIntegerPropertyValue("PoissonsRatioType")
+            except Exception:
+                pr_type = None
+        use_minor_on_generic = (pr_type == 1)
+        if pr_type is not None:
+            pr_lbl = "Minor (NU21/NU31/NU32)" if use_minor_on_generic else "Major (NU12/NU13/NU23)"
+            set_log.append(f"  - PoissonsRatioType = {pr_type} ({pr_lbl})")
+
+        # Querkontraktionszahlen: automatisch passend zu PoissonsRatioType bzw. NX-Schlüsselnamen
         nu_pairs = [
             (("nu12", spec["nu12"]), ("nu21", derived["nu21"])),
             (("nu13", spec["nu13"]), ("nu31", derived["nu31"])),
@@ -554,10 +579,13 @@ def upsert_orthotropic_material(work_part, spec, ortho_type, unit_density, unit_
         for (maj_id, maj_val), (min_id, min_val) in nu_pairs:
             key_maj = match_property_key(all_prop_names, maj_id, used_keys)
             if key_maj is not None:
-                ok, method = set_property_value(work_part, prop_table, key_maj, maj_val, None)
+                is_generic_nx = key_maj in ("PoissonsRatio", "PoissonsRatio2", "PoissonsRatio3")
+                lbl_id = min_id if (is_generic_nx and use_minor_on_generic) else maj_id
+                val_use = min_val if (is_generic_nx and use_minor_on_generic) else maj_val
+                ok, method = set_property_value(work_part, prop_table, key_maj, val_use, None)
                 if ok:
                     used_keys.add(key_maj)
-                    set_log.append(f"  - {maj_id:<4} = {maj_val:g} -      -> {key_maj} ({method})")
+                    set_log.append(f"  - {lbl_id:<4} = {val_use:g} -      -> {key_maj} ({method})")
                     continue
             key_min = match_property_key(all_prop_names, min_id, used_keys)
             if key_min is not None:
