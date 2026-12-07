@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Siemens NX Open Python-Journal: Flügelkasten K1.03 (Einheitsleiste 8x8 mm, v2.7)
+Siemens NX Open Python-Journal: Flügelkasten K1.03 (Einheitsleiste 8x8 mm, v3.0)
 ================================================================================
 HAW Hamburg · HFL WiSe 2026/27 · Gruppe 5
 Kompatibel mit: Siemens NX 2412 Series & Designcenter NX 2606
 
 Erzeugt ein vollparametrisches Multi-Body-Einzelteil (.prt) mit kompletter
 Bauteilhistorie im Teilenavigator und verknüpften Ausdrücken (Strg+E):
-  - Layer 10: Deck- & Bodenhaut (1,0 mm)
-  - Layer 20: Normale Seitenwände (1,0 mm)
-  - Layer 25: Testfeld-Seitenwände x = 300..400 mm (0,8 mm, blau hervorgehoben)
-  - Layer 30: Alle 8x8-mm-Längsstringer (OG durchlaufend, UG bündig gestuft)
-  - Layer 40: Alle 9 Rippen (2,0 mm) inkl. 50-%-Erleichterungs- & 8x8-Stringerausschnitten
-  - Layer 50: Schubfeld-Stufenrahmen 8x8 mm an x = 400 & x = 600 mm
+  - Layer 10: Deck- & Bodenhaut (1,0 mm, 4 Körper)
+  - Layer 20: Normale Seitenwände (1,0 mm, 6 Körper)
+  - Layer 25: Testfeld-Seitenwände x = 300..400 mm (0,8 mm, blau hervorgehoben, 2 Körper)
+  - Layer 30: Alle 14 8x8-mm-Längsstringer (OG durchlaufend, UG bündig gestuft)
+  - Layer 40: 10 Rippenkörper (2,0 mm) inkl. 4-mm-Sperrholz-Stufenrippe an x = 400
+              (Rippe_400_Stufe1_Y + Rippe_400_Stufe1_Z gekreuzt) & 8x8-Ausschnitten
+  - Layer 50: Schubfeld-Stufenrahmen 8x8 mm (15 Körper):
+              * Stufe 1 Hybrid: 3 Innen-Druckstäbe links (x = 391..399, y = -18..+18,
+                8 mm Luft zu den 0,8-mm-Testfeldwänden!) + 5 Außen-Stäbe rechts (403..411)
+              * Stufe 2 komplett links auf höherer A2-Seite (x = 591..599, 7 Stäbe)
 
 Anwendung in Siemens NX / Designcenter NX:
   1. Neue metrische Datei anlegen: Datei -> Neu -> Modell (Einheiten: Millimeter!)
@@ -44,7 +48,7 @@ USER_EXPRESSIONS_MM = [
     ("t_hu",     "1.0",   "Bodenhautdicke [mm]"),
     ("t_st",     "1.0",   "Seitenwanddicke normal [mm]"),
     ("t_tf",     "0.8",   "Seitenwanddicke Testfeld 300-400 [mm]"),
-    ("t_R",      "2.0",   "Rippendicke [mm]"),
+    ("t_R",      "2.0",   "Rippendicke Einzellage [mm]"),
     ("b_str",    "8.0",   "Einheits-Stringermaß (8x8 mm überall) [mm]"),
 ]
 
@@ -55,36 +59,38 @@ USER_EXPRESSIONS_UNITLESS = [
 
 # Abgeleitete Hilfsausdrücke (automatisch aktuell bei jeder Parameteränderung)
 DERIVED_EXPRESSIONS_MM = [
-    ("bi",       "b - 2*t_st"),
-    ("g1",       "(bi - 4*b_str)/3"),
-    ("z_top",    "h1"),
-    ("z_b1",     "0"),
-    ("z_b2",     "h1 - h2"),
-    ("z_b3",     "h1 - h3"),
-    ("h_st1",    "h1 - t_ho - t_hu"),
-    ("h_st2",    "h2 - t_ho - t_hu"),
-    ("h_st3",    "h3 - t_ho - t_hu"),
-    ("hR1",      "h_st1 - 2*b_str"),
-    ("hR2",      "h_st2 - 2*b_str"),
-    ("hR3",      "h_st3 - 2*b_str"),
-    ("z_og0",    "z_top - t_ho - b_str"),
-    ("z_ug1_0",  "z_b1 + t_hu"),
-    ("z_ug2_0",  "z_b2 + t_hu"),
-    ("z_ug3_0",  "z_b3 + t_hu"),
+    ("bi",        "b - 2*t_st"),
+    ("g1",        "(bi - 4*b_str)/3"),
+    ("g2",        "(bi - 3*b_str)/2"),
+    ("x_s1_back", "x_S1 + 1.5*t_R"),
+    ("z_top",     "h1"),
+    ("z_b1",      "0"),
+    ("z_b2",      "h1 - h2"),
+    ("z_b3",      "h1 - h3"),
+    ("h_st1",     "h1 - t_ho - t_hu"),
+    ("h_st2",     "h2 - t_ho - t_hu"),
+    ("h_st3",     "h3 - t_ho - t_hu"),
+    ("hR1",       "h_st1 - 2*b_str"),
+    ("hR2",       "h_st2 - 2*b_str"),
+    ("hR3",       "h_st3 - 2*b_str"),
+    ("z_og0",     "z_top - t_ho - b_str"),
+    ("z_ug1_0",   "z_b1 + t_hu"),
+    ("z_ug2_0",   "z_b2 + t_hu"),
+    ("z_ug3_0",   "z_b3 + t_hu"),
     # 4 Stringer-y-Positionen (linke Kante) in Abschnitt 1:
-    ("y4_1",     "-bi/2"),
-    ("y4_2",     "-bi/2 + b_str + g1"),
-    ("y4_3",     "bi/2 - 2*b_str - g1"),
-    ("y4_4",     "bi/2 - b_str"),
+    ("y4_1",      "-bi/2"),
+    ("y4_2",      "-bi/2 + b_str + g1"),
+    ("y4_3",      "bi/2 - 2*b_str - g1"),
+    ("y4_4",      "bi/2 - b_str"),
     # 3 Stringer-y-Positionen (linke Kante) in Abschnitt 2 & 3:
-    ("y3_1",     "-bi/2"),
-    ("y3_2",     "-b_str/2"),
-    ("y3_3",     "bi/2 - b_str"),
+    ("y3_1",      "-bi/2"),
+    ("y3_2",      "-b_str/2"),
+    ("y3_3",      "bi/2 - b_str"),
     # Rippen-Lochmaße (Flächenanteil f_loch -> Seitenfaktor sqrt(f_loch)):
-    ("loch_b",   "bi * sqrt(f_loch)"),
-    ("loch_h1",  "hR1 * sqrt(f_loch)"),
-    ("loch_h2",  "hR2 * sqrt(f_loch)"),
-    ("loch_h3",  "hR3 * sqrt(f_loch)"),
+    ("loch_b",    "bi * sqrt(f_loch)"),
+    ("loch_h1",   "hR1 * sqrt(f_loch)"),
+    ("loch_h2",   "hR2 * sqrt(f_loch)"),
+    ("loch_h3",   "hR3 * sqrt(f_loch)"),
 ]
 
 # Layer- & Farbschema (NX Standard-Farbindizes)
@@ -249,6 +255,7 @@ def main():
 
     # ------------------------------------------------------------------
     # Schritt 2: Deck- & Bodenhaut (1,0 mm, Layer 10)
+    #   Bodenhaut A1 läuft bis zur Rückseite der 4-mm-Stufenrippe (x_s1_back = 403 mm)
     # ------------------------------------------------------------------
     create_param_block(
         work_part, unit_mm, "Deckhaut_0_800",
@@ -258,12 +265,12 @@ def main():
     create_param_block(
         work_part, unit_mm, "Bodenhaut_A1",
         "0", "-bi/2", "z_b1",
-        "x_S1 + t_R/2", "bi", "t_hu", "Haeute"
+        "x_s1_back", "bi", "t_hu", "Haeute"
     )
     create_param_block(
         work_part, unit_mm, "Bodenhaut_A2",
-        "x_S1 + t_R/2", "-bi/2", "z_b2",
-        "x_S2 - x_S1", "bi", "t_hu", "Haeute"
+        "x_s1_back", "-bi/2", "z_b2",
+        "x_S2 + t_R/2 - x_s1_back", "bi", "t_hu", "Haeute"
     )
     create_param_block(
         work_part, unit_mm, "Bodenhaut_A3",
@@ -301,11 +308,11 @@ def main():
     # ------------------------------------------------------------------
     # Schritt 4: Längsstringer 8x8 mm (Layer 30)
     #   Alle Stringer laufen durch Ausschnitte in ihren begrenzenden Rippen
-    #   und enden bündig (flush) mit der jeweiligen Außenfläche der Rippe:
-    #   - Obergurt: 2x Eck 0..800 mm, 2x Zwischen 0..x_S1+t_R/2 (flush an Rippe 400 +X)
-    #   - Untergurt A1 (4x): 0 .. x_S1+t_R/2           (flush an Rippe 000 -X & Rippe 400 +X)
-    #   - Untergurt A2 (3x): x_S1-t_R/2 .. x_S2+t_R/2  (flush an Rippe 400 -X & Rippe 600 +X)
-    #   - Untergurt A3 (3x): x_S2-t_R/2 .. L_kasten    (flush an Rippe 600 -X & Rippe 800 +X)
+    #   und enden bündig (flush) mit der jeweiligen Rippen-Außenfläche:
+    #   - Obergurt: 2x Eck 0..800 mm, 2x Zwischen 0..x_s1_back (403, flush an 4-mm-Rippe 400 +X)
+    #   - Untergurt A1 (4x): 0 .. x_s1_back (403)      (flush an Rippe 000 -X & 4-mm-Rippe 400 +X)
+    #   - Untergurt A2 (3x): x_S1-t_R/2 .. x_S2+t_R/2  (399..601, durch beide Lagen der 4-mm-Rippe!)
+    #   - Untergurt A3 (3x): x_S2-t_R/2 .. L_kasten    (599..800, flush an Rippe 600 -X & 800 +X)
     # ------------------------------------------------------------------
     _, b_og_eL = create_param_block(
         work_part, unit_mm, "Str_OG_Eck_L",
@@ -320,12 +327,12 @@ def main():
     _, b_og_zL = create_param_block(
         work_part, unit_mm, "Str_OG_Zw1_L",
         "0", "y4_2", "z_og0",
-        "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
+        "x_s1_back", "b_str", "b_str", "Stringer"
     )
     _, b_og_zR = create_param_block(
         work_part, unit_mm, "Str_OG_Zw1_R",
         "0", "y4_3", "z_og0",
-        "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
+        "x_s1_back", "b_str", "b_str", "Stringer"
     )
 
     str_ug_a1 = []
@@ -333,7 +340,7 @@ def main():
         _, body = create_param_block(
             work_part, unit_mm, f"Str_UG_A1_{idx}",
             "0", y_sym, "z_ug1_0",
-            "x_S1 + t_R/2", "b_str", "b_str", "Stringer"
+            "x_s1_back", "b_str", "b_str", "Stringer"
         )
         str_ug_a1.append(body)
 
@@ -356,74 +363,94 @@ def main():
         str_ug_a3.append(body)
 
     # ------------------------------------------------------------------
-    # Schritt 5: Schubfeld-Stufenrahmen 8x8 mm hinter den Stufenrippen (Layer 50)
-    # Testfeld 300-400 mm bleibt 100 % frei!
+    # Schritt 5: Schubfeld-Stufenrahmen 8x8 mm (Layer 50, Variante 1, 15 Stäbe)
+    #   - Stufe 1 Hybrid (x = 400):
+    #     * Links (x = 391..399, NUR Mitte y = -18..+18 -> 8 mm Luft zu den
+    #       0,8-mm-Testfeld-Seitenwänden!): 1 Druck-Querriegel auf Str_UG_A1_2/3
+    #       direkt hinter Str_UG_A2_2 + 2 innere vertikale Pfosten (3 Stäbe, 110 mm)
+    #     * Rechts hinter 4-mm-Sperrholzrippe (x = 403..411 in A2): 2 äußere
+    #       Eckpfosten an den 1,0-mm-Seitenwänden + 2 untere Querriegel zw. Str_UG_A2
+    #       + 1 oberer Querriegel hinter Str_OG_Zw1 (5 Stäbe, 132 mm)
+    #   - Stufe 2 komplett links auf höherer A2-Seite (x = 591..599, 7 Stäbe, 166 mm):
+    #     * 3 vertikale Pfosten direkt auf Str_UG_A2 hinter Str_UG_A3 + 4 Querriegel
     # ------------------------------------------------------------------
-    # Stufe 1 (x = x_S1 + t_R/2 .. x_S1 + t_R/2 + b_str): 4 vertikal + 2x3 Querriegel
-    x_r1 = "x_S1 + t_R/2"
+    # Stufe 1 Teil A – Innen-Druckrahmen links (391..399, Testfeldwände 100 % berührungsfrei!)
+    x_s1_in = "x_S1 - t_R/2 - b_str"
     create_param_block(
-        work_part, unit_mm, "Rahmen_S1_Vert_1",
-        x_r1, "y4_1", "z_ug2_0 + b_str",
-        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
+        work_part, unit_mm, "Rahmen_S1_In_Hor_U",
+        x_s1_in, "-bi/2 + b_str", "z_ug1_0 + b_str",
+        "b_str", "bi - 2*b_str", "b_str", "Rahmen"
     )
     create_param_block(
-        work_part, unit_mm, "Rahmen_S1_Vert_2",
-        x_r1, "y4_2", "z_ug2_0 + b_str",
-        "b_str", "b_str", "(z_top - t_ho) - (z_ug2_0 + b_str)", "Rahmen"
+        work_part, unit_mm, "Rahmen_S1_In_Vert_L",
+        x_s1_in, "y4_2", "z_ug1_0 + 2*b_str",
+        "b_str", "b_str", "z_og0 - (z_ug1_0 + 2*b_str)", "Rahmen"
     )
     create_param_block(
-        work_part, unit_mm, "Rahmen_S1_Vert_3",
-        x_r1, "y4_3", "z_ug2_0 + b_str",
-        "b_str", "b_str", "(z_top - t_ho) - (z_ug2_0 + b_str)", "Rahmen"
+        work_part, unit_mm, "Rahmen_S1_In_Vert_R",
+        x_s1_in, "y4_3", "z_ug1_0 + 2*b_str",
+        "b_str", "b_str", "z_og0 - (z_ug1_0 + 2*b_str)", "Rahmen"
     )
-    create_param_block(
-        work_part, unit_mm, "Rahmen_S1_Vert_4",
-        x_r1, "y4_4", "z_ug2_0 + b_str",
-        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
-    )
-    for lbl, z_h in [("U", "z_ug2_0 + b_str"), ("O", "z_og0 - b_str")]:
-        create_param_block(
-            work_part, unit_mm, f"Rahmen_S1_Hor_{lbl}1",
-            x_r1, "y4_1 + b_str", z_h, "b_str", "g1", "b_str", "Rahmen"
-        )
-        create_param_block(
-            work_part, unit_mm, f"Rahmen_S1_Hor_{lbl}2",
-            x_r1, "y4_2 + b_str", z_h, "b_str", "g1", "b_str", "Rahmen"
-        )
-        create_param_block(
-            work_part, unit_mm, f"Rahmen_S1_Hor_{lbl}3",
-            x_r1, "y4_3 + b_str", z_h, "b_str", "g1", "b_str", "Rahmen"
-        )
 
-    # Stufe 2 (x = x_S2 + t_R/2 .. x_S2 + t_R/2 + b_str): 3 vertikal + 2x2 Querriegel
-    x_r2 = "x_S2 + t_R/2"
+    # Stufe 1 Teil B – Außenrahmen rechts hinter 4-mm-Rippe (403..411 in A2)
+    x_s1_out = "x_s1_back"
+    create_param_block(
+        work_part, unit_mm, "Rahmen_S1_Out_Vert_L",
+        x_s1_out, "y3_1", "z_ug2_0 + b_str",
+        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
+    )
+    create_param_block(
+        work_part, unit_mm, "Rahmen_S1_Out_Vert_R",
+        x_s1_out, "y3_3", "z_ug2_0 + b_str",
+        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
+    )
+    create_param_block(
+        work_part, unit_mm, "Rahmen_S1_Out_Hor_U1",
+        x_s1_out, "y3_1 + b_str", "z_ug2_0",
+        "b_str", "g2", "b_str", "Rahmen"
+    )
+    create_param_block(
+        work_part, unit_mm, "Rahmen_S1_Out_Hor_U2",
+        x_s1_out, "y3_2 + b_str", "z_ug2_0",
+        "b_str", "g2", "b_str", "Rahmen"
+    )
+    create_param_block(
+        work_part, unit_mm, "Rahmen_S1_Out_Hor_O",
+        x_s1_out, "y3_1 + b_str", "z_og0",
+        "b_str", "bi - 2*b_str", "b_str", "Rahmen"
+    )
+
+    # Stufe 2 – Kompletter Stufenrahmen links auf höherer A2-Seite (591..599)
+    x_s2_in = "x_S2 - t_R/2 - b_str"
     create_param_block(
         work_part, unit_mm, "Rahmen_S2_Vert_1",
-        x_r2, "y3_1", "z_ug3_0 + b_str",
-        "b_str", "b_str", "z_og0 - (z_ug3_0 + b_str)", "Rahmen"
+        x_s2_in, "y3_1", "z_ug2_0 + b_str",
+        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
     )
     create_param_block(
         work_part, unit_mm, "Rahmen_S2_Vert_2",
-        x_r2, "y3_2", "z_ug3_0 + b_str",
-        "b_str", "b_str", "(z_top - t_ho) - (z_ug3_0 + b_str)", "Rahmen"
+        x_s2_in, "y3_2", "z_ug2_0 + b_str",
+        "b_str", "b_str", "(z_top - t_ho) - (z_ug2_0 + b_str)", "Rahmen"
     )
     create_param_block(
         work_part, unit_mm, "Rahmen_S2_Vert_3",
-        x_r2, "y3_3", "z_ug3_0 + b_str",
-        "b_str", "b_str", "z_og0 - (z_ug3_0 + b_str)", "Rahmen"
+        x_s2_in, "y3_3", "z_ug2_0 + b_str",
+        "b_str", "b_str", "z_og0 - (z_ug2_0 + b_str)", "Rahmen"
     )
-    for lbl, z_h in [("U", "z_ug3_0 + b_str"), ("O", "z_og0 - b_str")]:
+    for lbl, z_h in [("U", "z_ug3_0"), ("O", "z_og0 - b_str")]:
         create_param_block(
             work_part, unit_mm, f"Rahmen_S2_Hor_{lbl}1",
-            x_r2, "y3_1 + b_str", z_h, "b_str", "(bi - 3*b_str)/2", "b_str", "Rahmen"
+            x_s2_in, "y3_1 + b_str", z_h, "b_str", "g2", "b_str", "Rahmen"
         )
         create_param_block(
             work_part, unit_mm, f"Rahmen_S2_Hor_{lbl}2",
-            x_r2, "y3_2 + b_str", z_h, "b_str", "(bi - 3*b_str)/2", "b_str", "Rahmen"
+            x_s2_in, "y3_2 + b_str", z_h, "b_str", "g2", "b_str", "Rahmen"
         )
 
     # ------------------------------------------------------------------
-    # Schritt 6: Alle 9 Rippen (2,0 mm, Layer 40) + parametrische Ausschnitte
+    # Schritt 6: Alle 10 Rippenkörper (2,0 mm, Layer 40) + parametrische Ausschnitte
+    #   - Stufe 1 (x = 400): 4-mm-Sperrholz-Stufenrippe aus 2 gekreuzten 2-mm-Lagen
+    #     (Rippe_400_Stufe1_Y bei 399..401 + Rippe_400_Stufe1_Z bei 401..403)
     #   - 50-%-Erleichterungsloch nur in den 5 Innenrippen
     #   - Exakte 8x8-Stringerdurchbrüche per Boolescher Subtraktion (KeepTool=True)
     # ------------------------------------------------------------------
@@ -439,7 +466,8 @@ def main():
         ("Rippe_100_Innen_A1",    "100 - t_R/2",    "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
         ("Rippe_200_Innen_A1",    "200 - t_R/2",    "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
         ("Rippe_300_Pflicht_TF",  "x_tf0 - t_R/2",  "z_b1 + t_hu", "h_st1", True,  "loch_h1", "hR1", str_pass_a1),
-        ("Rippe_400_Stufe1",      "x_S1 - t_R/2",   "z_b1 + t_hu", "h_st1", False, None,      None,  str_pass_s1),
+        ("Rippe_400_Stufe1_Y",    "x_S1 - t_R/2",   "z_b1 + t_hu", "h_st1", False, None,      None,  str_pass_s1),
+        ("Rippe_400_Stufe1_Z",    "x_S1 + t_R/2",   "z_b1 + t_hu", "h_st1", False, None,      None,  str_pass_s1),
         ("Rippe_500_Innen_A2",    "(x_S1+x_S2)/2 - t_R/2", "z_b2 + t_hu", "h_st2", True, "loch_h2", "hR2", str_pass_a2),
         ("Rippe_600_Stufe2",      "x_S2 - t_R/2",   "z_b2 + t_hu", "h_st2", False, None,      None,  str_pass_s2),
         ("Rippe_700_Innen_A3",    "(x_S2+L_kasten)/2 - t_R/2", "z_b3 + t_hu", "h_st3", True, "loch_h3", "hR3", str_pass_a3),
@@ -483,9 +511,10 @@ def main():
     except Exception:
         pass
 
-    lw.WriteLine("FERTIG! 52 benannte Volumenkörper auf Layern 10/20/25/30/40/50 angelegt.")
-    lw.WriteLine("Hinweis: Mit Strg+E (Expressions) lassen sich b, h1, h2, h3, t_tf usw. parametrisch anpassen.")
-    lw.WriteLine("Hinweis FEM (Simcenter 3D): Layer 10/20/25/40 als 2D-Mittelflächen (MAT8), Layer 30/50 als Hex-Solids vernetzen.")
+    lw.WriteLine("FERTIG! 51 benannte Volumenkörper (K1.03 v3.0, Variante 1) auf Layern 10/20/25/30/40/50 angelegt.")
+    lw.WriteLine("  - Stufe 1 (x=400): 4-mm-Sperrholzrippe (Y+Z) + Hybrid-Rahmen (Innen links mit 8 mm Testfeld-Luft + Außen rechts)")
+    lw.WriteLine("  - Stufe 2 (x=600): Kompletter 8x8-Stufenrahmen links auf höherer A2-Seite (x=591..599)")
+    lw.WriteLine("Nächster Schritt: nx_k103_balsa_material.py (v3.0) per Alt+F8 ausführen (6 orthotrope Materialien, CAD-Masse ~84,76 g).")
 
 
 if __name__ == "__main__":

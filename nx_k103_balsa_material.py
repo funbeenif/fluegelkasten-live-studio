@@ -1,32 +1,36 @@
 # -*- coding: utf-8 -*-
 """
-Siemens NX Open Python-Journal: Orthotrope Balsa-Materialien für K1.03 (v2.9)
+Siemens NX Open Python-Journal: Orthotrope Balsa-Materialien für K1.03 (v3.0)
 =============================================================================
 HAW Hamburg · HFL WiSe 2026/27 · Gruppe 5
 Kompatibel mit: Siemens NX 2412 Series & Designcenter NX 2606
 
-Legt fünf exakt orientierte orthotrope lokale Materialien im geöffneten
-K1.03-Einzelteil (.prt) an (oder aktualisiert sie bei erneutem Ausführen) und
-weist sie allen 52 Volumenkörpern gemäß realer Holzfaserrichtung zu
-(für FEM mit CORDM = Absolute -> Achse 1 = X, Achse 2 = Y, Achse 3 = Z):
+Legt sechs exakt orientierte orthotrope lokale Materialien im geöffneten
+K1.03-Einzelteil (.prt, Variante 1, 51 Körper) an (oder aktualisiert sie bei
+erneutem Ausführen) und weist sie allen Volumenkörpern gemäß realer
+Holzfaserrichtung zu (für FEM mit CORDM = Absolute -> 1 = X, 2 = Y, 3 = Z):
 
   1) Balsa_Brett_Orthotrop  -> Layer 10, 20, 25 (Häute, Stege, Testfeld: 12 Körper)
        Faser in X (Längsrichtung): E1 = 2000, E2 = E3 = 100 MPa,
        G12 = G13 = 150, G23 = 50 MPa, nu12 = nu13 = nu23 = 0.30
 
-  2) Balsa_Brett_FaserY     -> Layer 40 (alle 9 Rippen: 9 Körper)
+  2) Balsa_Brett_FaserZ     -> Layer 40 *_Stufe1_Z (Z-Lage der 4-mm-Sperrholzrippe: 1 Körper)
+       Faser in Z (vertikal): E3 = 2000, E1 = E2 = 100 MPa,
+       G13 = G23 = 150, G12 = 50 MPa, nu12 = 0.30, nu13 = nu23 = 0.015
+
+  3) Balsa_Brett_FaserY     -> Layer 40 übrige Rippen (inkl. Rippe_400_Stufe1_Y: 9 Körper)
        Faser in Y (quer zw. Seitenwänden): E2 = 2000, E1 = E3 = 100 MPa,
        G12 = G23 = 150, G13 = 50 MPa, nu12 = 0.015, nu13 = nu23 = 0.30
 
-  3) Balsa_Leiste_Orthotrop -> Layer 30 (alle 14 Längsstringer 8x8: 14 Körper)
+  4) Balsa_Leiste_Orthotrop -> Layer 30 (alle 14 Längsstringer 8x8: 14 Körper)
        Faser in X (Längsrichtung): E1 = 3000, E2 = E3 = 100 MPa,
        G12 = G13 = 150, G23 = 50 MPa, nu12 = nu13 = nu23 = 0.30
 
-  4) Balsa_Leiste_FaserY    -> Layer 50 *_Hor_* (10 horiz. Stufenrahmen-Querriegel)
+  5) Balsa_Leiste_FaserY    -> Layer 50 *_Hor_* (8 horiz. Stufenrahmen-Querriegel)
        Faser in Y (quer zw. Seitenwänden): E2 = 3000, E1 = E3 = 100 MPa,
        G12 = G23 = 150, G13 = 50 MPa, nu12 = 0.010, nu13 = nu23 = 0.30
 
-  5) Balsa_Leiste_FaserZ    -> Layer 50 *_Vert_* (7 vert. Stufenrahmen-Pfosten)
+  6) Balsa_Leiste_FaserZ    -> Layer 50 *_Vert_* (7 vert. Stufenrahmen-Pfosten)
        Faser in Z (vertikal): E3 = 3000, E1 = E2 = 100 MPa,
        G13 = G23 = 150, G12 = 50 MPa, nu12 = 0.30, nu13 = nu23 = 0.010
 
@@ -35,8 +39,8 @@ Anwendung in Siemens NX (englische Oberfläche):
   2. Menu -> Tools -> Journal -> Play... (Tastenkürzel: Alt+F8)
   3. Diese Datei (nx_k103_balsa_material.py) auswählen -> Run
   4. Kontrolle:
-       - Materialien: Tools -> Materials -> Manage Materials (5 lokale Balsa-Materialien)
-       - Gesamtmasse: File -> Properties -> Mass -> Sollwert netto ca. 0.0831 kg (83,08 g)
+       - Materialien: Tools -> Materials -> Manage Materials (6 lokale Balsa-Materialien)
+       - Gesamtmasse: File -> Properties -> Mass -> Sollwert netto ca. 0.0848 kg (84,76 g)
 """
 
 import re
@@ -57,7 +61,7 @@ except Exception:
 
 
 # ============================================================================
-# 1. MATERIALDATEN (1:1 abgeglichen mit Auslegung K1.03 v2.9 & Simcenter Nastran)
+# 1. MATERIALDATEN (1:1 abgeglichen mit Auslegung K1.03 v3.0 & Simcenter Nastran)
 #    Alle Tensoren sind exakt gedrehte Kopien von Balsa Brett/Leiste für
 #    CORDM = Absolute (1=X, 2=Y, 3=Z) -> identische Eigenwerte, positiv definit.
 # ============================================================================
@@ -88,6 +92,34 @@ MATERIALS = [
             "Xt2": 1.0,  "Xc2": 1.0,
             "Xt3": 1.0,  "Xc3": 1.0,
             "S12": 2.0,  "S13": 2.0, "S23": 1.0,
+        },
+    },
+    {
+        "name": "Balsa_Brett_FaserZ",
+        "category": "Wood",
+        "description": (
+            "Balsa Brettware K1.03 Faser Z (Layer 40 *_Stufe1_Z: Z-Lage 4-mm-Sperrholzrippe) | "
+            "rho=150 kg/m3, E3=2000 MPa, E1=E2=100 MPa, G13=G23=150 MPa, G12=50 MPa, "
+            "nu12=0.30, nu13=nu23=0.015"
+        ),
+        "layers": (40,),
+        "name_contains": ("_stufe1_z", "_faserz"),
+        "optional": True,
+        "rho_kg_m3": 150.0,
+        "E1_mpa": 100.0,
+        "E2_mpa": 100.0,
+        "E3_mpa": 2000.0,
+        "nu12": 0.30,   # Querebene X-Y (nu21 = 0.30)
+        "nu13": 0.015,  # Major Poisson's ratio (nu31 = 0.30 -> nu13 = 0.30 * 100/2000 = 0.015)
+        "nu23": 0.015,  # Major Poisson's ratio (nu32 = 0.30 -> nu23 = 0.30 * 100/2000 = 0.015)
+        "G12_mpa": 50.0,
+        "G13_mpa": 150.0,
+        "G23_mpa": 150.0,
+        "strength_mpa": {
+            "Xt1": 1.0,  "Xc1": 1.0,
+            "Xt2": 1.0,  "Xc2": 1.0,
+            "Xt3": 10.0, "Xc3": 10.0,
+            "S12": 1.0,  "S13": 2.0, "S23": 2.0,
         },
     },
     {
@@ -738,7 +770,7 @@ def main():
         lw.WriteLine("FEHLER: Bitte zuerst das K1.03-Einzelteil (.prt) in Siemens NX öffnen!")
         return
 
-    lw.WriteLine("=== Weise orthotrope Balsa-Materialien für K1.03 (v2.9, X/Y/Z-Faser) zu ===")
+    lw.WriteLine("=== Weise orthotrope Balsa-Materialien für K1.03 (v3.0, X/Y/Z-Faser) zu ===")
 
     unit_density = find_unit(
         work_part,
@@ -768,7 +800,7 @@ def main():
 
     mark_id = the_session.SetUndoMark(
         NXOpen.Session.MarkVisibility.Visible,
-        "K1.03 Balsa-Materialien (X/Y/Z) zuweisen"
+        "K1.03 Balsa-Materialien v3.0 (X/Y/Z) zuweisen"
     )
 
     # Alle Volumenkörper nach Layer gruppieren (unabhängig von aktueller Layer-Sichtbarkeit)
@@ -785,15 +817,10 @@ def main():
     known_layers = set()
     assigned_ids = set()
     total_assigned = 0
+    active_mats = 0
     any_missing = False
 
     for spec in MATERIALS:
-        phys_mat, missing = upsert_orthotropic_material(
-            work_part, spec, ortho_type, unit_density, unit_stress, lw
-        )
-        if missing:
-            any_missing = True
-
         tokens = spec.get("name_contains")
         target_bodies = []
         layer_summary = []
@@ -814,9 +841,22 @@ def main():
             tag = f"L{lyr}({','.join(tokens)}):{len(matched)}" if tokens else f"L{lyr}:{len(matched)}"
             layer_summary.append(tag)
 
+        if not target_bodies and spec.get("optional"):
+            lw.WriteLine(
+                f"[{spec['name']}] übersprungen (optional, kein passender Körper auf Layer {spec['layers']})."
+            )
+            continue
+
+        phys_mat, missing = upsert_orthotropic_material(
+            work_part, spec, ortho_type, unit_density, unit_stress, lw
+        )
+        if missing:
+            any_missing = True
+
         if target_bodies:
             phys_mat.AssignObjects(target_bodies)
             total_assigned += len(target_bodies)
+            active_mats += 1
             lw.WriteLine(
                 f"  -> Zugewiesen an {len(target_bodies)} Volumenkörper ({', '.join(layer_summary)})."
             )
@@ -843,13 +883,16 @@ def main():
     the_session.UpdateManager.DoUpdate(mark_id)
 
     lw.WriteLine("--------------------------------------------------------------")
-    if not any_missing and total_assigned == 52:
-        lw.WriteLine(f"FERTIG! Alle {total_assigned} Volumenkörper haben ihre exakt orientierten Balsa-Materialien (X/Y/Z) erhalten.")
+    if not any_missing and total_assigned in (51, 52):
+        lw.WriteLine(
+            f"FERTIG! Alle {total_assigned} Volumenkörper haben ihre exakt orientierten "
+            f"Balsa-Materialien ({active_mats} Materialien, X/Y/Z) erhalten."
+        )
     else:
         lw.WriteLine(f"ABGESCHLOSSEN: {total_assigned} Volumenkörper zugewiesen (bitte Hinweise oben prüfen).")
-    lw.WriteLine("Kontrolle Materialien: Tools -> Materials -> Manage Materials (5 lokale Materialien)")
-    lw.WriteLine("Kontrolle CAD-Masse:   File -> Properties -> Mass (Soll netto: 0.0831 kg = 83,08 g)")
-    lw.WriteLine("Hinweis FEM (Pre/Post): Alle 5 PSOLID-Collectors auf CORDM = Absolute lassen (Faserorientierung X/Y/Z ist im Material codiert).")
+    lw.WriteLine(f"Kontrolle Materialien: Tools -> Materials -> Manage Materials ({active_mats} lokale Materialien)")
+    lw.WriteLine("Kontrolle CAD-Masse:   File -> Properties -> Mass (Soll netto v3.0: 0.0848 kg = 84,76 g)")
+    lw.WriteLine(f"Hinweis FEM (Pre/Post): Alle {active_mats} PSOLID-Collectors auf CORDM = Absolute setzen (X/Y/Z ist im Material codiert).")
 
 
 def get_unload_option(dummy):

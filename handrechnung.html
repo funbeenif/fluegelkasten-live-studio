@@ -237,7 +237,7 @@
           <li>Häute &amp; Stege einheitlich <span class="math"><b>1,0 mm</b></span> (<span class="math"><span class="var">t</span><sub>Ho</sub> = <span class="var">t</span><sub>Hu</sub> = <span class="var">t</span><sub>St</sub> = 1,0</span>), nur Testfeld <span class="math"><span class="var">t</span><sub>St,TF</sub> = <b>0,8 mm</b></span></li>
           <li><b>Nur ein Stringermaß (8&times;8 mm):</b> Obergurt <span class="math">2&times;</span> Eck (0&ndash;800) + <span class="math">2&times;</span> Zw (0&ndash;400, ab 400: 0 Zw)</li>
           <li>Untergurt gestuft (bündig, <span class="math"><span class="var">l</span><sub>üb</sub> = 0</span>): alle <span class="math"><b>8&times;8 mm</b></span> &middot; Eck <span class="math">2/2/2</span> + Zw <span class="math"><b>2/1/1</b></span></li>
-          <li>Rippen: <span class="math"><span class="var">t</span><sub>R</sub> = 2,0 mm</span>, Loch 50 %; <span class="math">8&times;8</span>-Rahmen (<span class="math">4/3v + 2h</span>) hinter Stufenrippen (Testfeld 100 % frei)</li>
+          <li>Rippen: <span class="math"><span class="var">t</span><sub>R</sub> = 2,0 mm</span> (Stufe 1: <b>4,0 mm</b> gekreuzt Y+Z), Loch 50 %; <span class="math">8&times;8</span>-Rahmen: S1 Hybrid (Innen links + Außen rechts, Testfeld-Wände 8 mm frei) &amp; S2 komplett links in A2</li>
         </ul>
       </div>
     </div>
@@ -516,12 +516,12 @@
 
   <!-- 6. STUFENRIPPEN -->
   <section class="sec">
-    <h2><span>6. Stufenrippen &amp; Schubfeld-Rahmen (x<sub>S1</sub> = 400, x<sub>S2</sub> = 600)</span> <span class="ref">Schubfeldträgertheorie · Prof. Linke</span></h2>
+    <h2><span>6. Stufenrippen &amp; Schubfeld-Rahmen (x<sub>S1</sub> = 400, x<sub>S2</sub> = 600 · Variante 1)</span> <span class="ref">Schubfeldträgertheorie · Prof. Linke</span></h2>
     <ul>
       <li>Beide Stufen sind größer als ein 8&times;8-Stringer (<span class="math">&Delta;<span class="var">h</span><sub>1</sub> = 11 mm</span>, <span class="math">&Delta;<span class="var">h</span><sub>2</sub> = 12 mm</span> &gt; 8 mm) &rarr; zwischen den UG-Stringern bleiben 3,0 mm bzw. 4,0 mm durchgehendes Rippenholz stehen.</li>
-      <li>Alle abgesetzten Stringer laufen durch Ausschnitte in den mittig sitzenden 2-mm-Stufenrippen (<span class="math">399..401</span> &amp; <span class="math">599..601 mm</span>) und enden <b>beidseitig bündig (flush)</b> mit der jeweiligen Rippen-Außenfläche (<span class="math"><span class="var">l</span><sub>üb</sub> = 0</span>).</li>
-      <li>Einrahmung aus <b>8&times;8-Leisten</b> sitzt <b>hinter den Stufenrippen</b> (Testfeld <span class="math">300&ndash;400</span> bleibt zu 100 % frei): hinter Stufe 1 (<span class="math">x = 401..409</span>, in A2) <b>4 vert. + 2 horiz.</b> (10 Stäbe, 192 mm), hinter Stufe 2 (<span class="math">x = 601..609</span>, in A3) <b>3 vert. + 2 horiz.</b> (7 Stäbe, 130 mm).</li>
-      <li>Abgesetzte Stringerkraft bei 400: <span class="math"><span class="var">F</span><sub>k1</sub> = <b>203,2 N</b></span> &rarr; konservativer 1D-T-Querschnitt (<span class="math"><span class="var">t</span><sub>R</sub> = 2,0</span> + <span class="math">8&times;8</span>): <span class="math"><span class="var">S</span><sub>b</sub> = 0,84</span>, <span class="math"><span class="var">S</span><sub>q</sub> = 0,66</span> (Stufe 2: <span class="math"><span class="var">S</span><sub>b</sub> = 1,36</span>, <span class="math"><span class="var">S</span><sub>q</sub> = 1,10</span>; reale 3D-Mitwirkung der Seitenwände wird im NX-FEM validiert).</li>
+      <li><b>Stufe 1 (<span class="math"><span class="var">x</span> = 400</span>, direkt am Testfeld):</b> doppelte <b>4,0-mm-Sperrholz-Stufenrippe</b> aus zwei gekreuzten 2-mm-Lagen (<span class="math">399..401</span> Y-Faser + <span class="math">401..403</span> Z-Faser, 8&times; höhere Biegesteifigkeit). Alle abgesetzten A1-Stringer laufen bündig bis <span class="math">403 mm</span> durch beide Lagen (<span class="math"><span class="var">l</span><sub>üb</sub> = 0</span>). <b>Hybrid-Rahmen (8&times;8 mm, 8 Stäbe, 242 mm):</b> Innen-Druckrahmen links (<span class="math">391..399</span>, nur Mitte <span class="math"><span class="var">y</span> = &minus;18..+18 mm</span> &rarr; <b>8 mm Luft zu den 0,8-mm-Testfeldwänden!</b> 1&times;36 Druck-Querriegel direkt auf UG A1 hinter UG A2 + 2&times;37 Innenpfosten = 110 mm) + Außenrahmen rechts hinter der 4-mm-Rippe (<span class="math">403..411</span> in A2: 2&times;34 Eckpfosten + 2&times;14 untere Querriegel + 1&times;36 oberer Querriegel = 132 mm).</li>
+      <li><b>Stufe 2 (<span class="math"><span class="var">x</span> = 600</span>, kein Testfeld):</b> 2,0-mm-Stufenrippe (<span class="math">599..601</span>, Y-Faser) + <b>kompletter 8&times;8-Stufenrahmen links auf der höheren A2-Seite</b> (<span class="math">591..599</span>, 7 Stäbe, 166 mm): 3 vertikale Pfosten (<span class="math">34/42/34 mm</span>) stehen direkt auf UG A2 (<span class="math"><span class="var">z</span> = 20</span>) hinter UG A3 (<span class="math"><span class="var">z</span> = 24..32</span>) + 4 Querriegel (<span class="math">4&times;14 mm</span>).</li>
+      <li>Abgesetzte Stringerkraft bei 400: <span class="math"><span class="var">F</span><sub>k1</sub> = <b>203,2 N</b></span> &rarr; konservativer 1D-T-Querschnitt (<span class="math"><span class="var">t</span><sub>R,S1</sub> = 4,0</span> + <span class="math">8&times;8</span>): <span class="math"><span class="var">S</span><sub>b</sub> = <b>1,22</b></span> (vorher 0,84), <span class="math"><span class="var">S</span><sub>q</sub> = <b>0,79</b></span> (Stufe 2: <span class="math"><span class="var">S</span><sub>b</sub> = 1,36</span>, <span class="math"><span class="var">S</span><sub>q</sub> = 1,10</span>; reale 3D-Mitwirkung im NX-FEM validiert).</li>
     </ul>
   </section>
 
@@ -569,24 +569,24 @@
       <tbody>
         <tr><td class="l">Kastenstruktur (8 Kammern, L &minus; 2&middot;t<sub>R</sub>)</td><td class="l">&sum; A<sub>i</sub> &middot; L<sub>mass,i</sub> &middot; 1,5&middot;10<sup>&minus;4</sup> g/mm³</td><td>74,27</td></tr>
         <tr><td class="l">Plane Endrippen (x = 0 &amp; 800)</td><td class="l">(54&middot;63 + 54&middot;40) &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,67</td></tr>
-        <tr><td class="l">Massive Stufenrippen netto (x = 400 &amp; 600)</td><td class="l">((52&middot;61 &minus; 6,5&middot;64) + (52&middot;50 &minus; 5&middot;64)) &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,51</td></tr>
+        <tr><td class="l">Massive Stufenrippen netto (S1: 4 mm Y+Z &middot; S2: 2 mm)</td><td class="l">(2&middot;(52&middot;61 &minus; 6,5&middot;64) + (52&middot;50 &minus; 5&middot;64)) &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>2,34</td></tr>
         <tr><td class="l">Innenrippen (5 Stk, 50 % Loch)</td><td class="l">(3&middot;52&middot;45 + 52&middot;34 + 52&middot;22) &middot; 0,5 &middot; 2,0 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>1,49</td></tr>
-        <tr><td class="l">Schubfeld-Rahmen hinter Stufen (8&times;8 mm)</td><td class="l">(S1: 2&middot;34+2&middot;42+2&middot;20 = 192; S2: 2&middot;22+30+2&middot;28 = 130) &rarr; 322 &middot; 64 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>3,09</td></tr>
-        <tr class="hi"><td class="l"><b>Balsaholz gesamt (LBL Schritt 1)</b></td><td class="l"><b>m<sub>Balsa</sub></b> (NX-CAD netto inkl. Stegecken/Rippenstege: 83,08 g)</td><td><b>82,04 g</b></td></tr>
-        <tr><td class="l">Leimmasse (25 %-Pauschale von G<sub>W</sub>)</td><td class="l">G<sub>L</sub> = m<sub>Balsa</sub> / 3 = 82,04 / 3</td><td>27,35 g</td></tr>
-        <tr class="hi"><td class="l"><b>Kastengewicht Wettbewerb (LBL Schritt 2)</b></td><td class="l"><b>G<sub>W</sub> = m<sub>Balsa</sub> + G<sub>L</sub></b> (ohne Endplatten)</td><td><b>109,38 g</b></td></tr>
-        <tr><td class="l">Gesamtmasse inkl. Endplatten (LBL Schritt 3)</td><td class="l">G<sub>W</sub> + 180 g</td><td>289,38 g</td></tr>
+        <tr><td class="l">Schubfeld-Stufenrahmen 8&times;8 mm (S1 Hybrid + S2 links)</td><td class="l">(S1: 110 links innen + 132 rechts = 242; S2 links: 166) &rarr; 408 &middot; 64 &middot; 1,5&middot;10<sup>&minus;4</sup></td><td>3,92</td></tr>
+        <tr class="hi"><td class="l"><b>Balsaholz gesamt (LBL Schritt 1)</b></td><td class="l"><b>m<sub>Balsa</sub></b> (NX-CAD v3.0 netto inkl. Stegecken/Rippenstege: 84,76 g)</td><td><b>83,69 g</b></td></tr>
+        <tr><td class="l">Leimmasse (25 %-Pauschale von G<sub>W</sub>)</td><td class="l">G<sub>L</sub> = m<sub>Balsa</sub> / 3 = 83,69 / 3</td><td>27,90 g</td></tr>
+        <tr class="hi"><td class="l"><b>Kastengewicht Wettbewerb (LBL Schritt 2)</b></td><td class="l"><b>G<sub>W</sub> = m<sub>Balsa</sub> + G<sub>L</sub></b> (ohne Endplatten)</td><td><b>111,58 g</b></td></tr>
+        <tr><td class="l">Gesamtmasse inkl. Endplatten (LBL Schritt 3)</td><td class="l">G<sub>W</sub> + 180 g</td><td>291,58 g</td></tr>
       </tbody>
     </table>
     <div class="eq">
       <div class="eq-row">
         <span class="lbl">Score (Prognose <span class="var">P</span><sub>w</sub> = 10, <span class="var">P</span><sub>F</sub> = 10):</span>
-        <span class="var">G</span><sub>W</sub> = 0,10938 kg, &nbsp;<span class="var">G</span><sub>L</sub> = 0,02735 kg
+        <span class="var">G</span><sub>W</sub> = 0,11158 kg, &nbsp;<span class="var">G</span><sub>L</sub> = 0,02790 kg
       </div>
       <div class="eq-row">
         Score = 10 + 10 &minus; 10 &middot; <span class="frac"><span class="num"><span class="var">G</span><sub>L</sub></span><span class="den"><span class="var">G</span><sub>W</sub></span></span> + <span class="frac"><span class="num">10</span><span class="den"><span class="var">G</span><sub>W</sub></span></span> &minus; <span class="var">G</span><sub>W</sub>
-        = 20 &minus; 10 &middot; <span class="frac"><span class="num">0,02735</span><span class="den">0,10938</span></span> + <span class="frac"><span class="num">10</span><span class="den">0,10938</span></span> &minus; 0,10938
-        = <b>108,82 Pkt</b>
+        = 20 &minus; 10 &middot; <span class="frac"><span class="num">0,02790</span><span class="den">0,11158</span></span> + <span class="frac"><span class="num">10</span><span class="den">0,11158</span></span> &minus; 0,11158
+        = <b>107,01 Pkt</b>
       </div>
     </div>
   </section>
@@ -603,16 +603,16 @@
       <tbody>
         <tr><td class="l" rowspan="6"><b>Leiste 8&times;8 mm</b><br><span class="note">Länge 1.000 mm</span></td>
             <td class="l">Obergurt Eckstringer (durchgehend 0&ndash;800)</td><td>8&times;8 &times; 800</td><td class="c">2</td><td>1.600 mm</td></tr>
-        <tr><td class="l">Obergurt Zwischenstringer A1 (0&ndash;401, bündig Rippe 400)</td><td>8&times;8 &times; 401</td><td class="c">2</td><td>802 mm</td></tr>
-        <tr><td class="l">Untergurt Eck- + Zwischenstringer A1 (0&ndash;401, bündig)</td><td>8&times;8 &times; 401</td><td class="c">4</td><td>1.604 mm</td></tr>
+        <tr><td class="l">Obergurt Zwischenstringer A1 (0&ndash;403, bündig 4-mm-Rippe 400)</td><td>8&times;8 &times; 403</td><td class="c">2</td><td>806 mm</td></tr>
+        <tr><td class="l">Untergurt Eck- + Zwischenstringer A1 (0&ndash;403, bündig 4-mm-Rippe)</td><td>8&times;8 &times; 403</td><td class="c">4</td><td>1.612 mm</td></tr>
         <tr><td class="l">Untergurt Eck- + Zwischenstringer A2 (399&ndash;601, bündig)</td><td>8&times;8 &times; 202</td><td class="c">3</td><td>606 mm</td></tr>
         <tr><td class="l">Untergurt Eck- + Zwischenstringer A3 (599&ndash;800, bündig)</td><td>8&times;8 &times; 201</td><td class="c">3</td><td>603 mm</td></tr>
-        <tr><td class="l">Stufenrahmen hinter Rippen: S1 in A2 (192 mm, 10 St.) &amp; S2 in A3 (130 mm, 7 St.)</td><td>8&times;8 &times; 6,7&ndash;42</td><td class="c">17</td><td>322 mm</td></tr>
-        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsa-Vierkantleiste 8&times;8 mm</b></td><td class="c"><b>31 Teile</b></td><td><b>5.537 mm</b></td></tr>
+        <tr><td class="l">Stufenrahmen: S1 Hybrid (110 innen links + 132 rechts, 8 St.) &amp; S2 links in A2 (166 mm, 7 St.)</td><td>8&times;8 &times; 14&ndash;42</td><td class="c">15</td><td>408 mm</td></tr>
+        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsa-Vierkantleiste 8&times;8 mm</b></td><td class="c"><b>29 Teile</b></td><td><b>5.635 mm</b></td></tr>
 
         <tr><td class="l" rowspan="5"><b>Brett 1,0 mm</b><br><span class="note">1.000 &times; 100 mm<br>(Faser längs)</span></td>
             <td class="l">Deckhaut durchgehend (0&ndash;800)</td><td>800 &times; 52</td><td class="c">1</td><td>416 cm²</td></tr>
-        <tr><td class="l">Bodenhaut gestuft: A1 (401&times;52) + A2 (200&times;52) + A3 (199&times;52)</td><td>401 / 200 / 199 &times; 52</td><td class="c">3</td><td>416 cm²</td></tr>
+        <tr><td class="l">Bodenhaut gestuft: A1 (403&times;52) + A2 (198&times;52) + A3 (199&times;52)</td><td>403 / 198 / 199 &times; 52</td><td class="c">3</td><td>416 cm²</td></tr>
         <tr><td class="l">Seitenwände A1 außerhalb TF (0&ndash;300, links &amp; rechts)</td><td>300 &times; 61</td><td class="c">2</td><td>366 cm²</td></tr>
         <tr><td class="l">Seitenwände A2 (400&ndash;600, links &amp; rechts)</td><td>200 &times; 50</td><td class="c">2</td><td>200 cm²</td></tr>
         <tr><td class="l">Seitenwände A3 (600&ndash;800, links &amp; rechts)</td><td>200 &times; 38</td><td class="c">2</td><td>152 cm²</td></tr>
@@ -623,9 +623,9 @@
 
         <tr><td class="l" rowspan="3"><b>Brett 2,0 mm</b><br><span class="note">1.000 &times; 100 mm</span></td>
             <td class="l">Plane Endrippen voll (Wurzel 54&times;63, Spitze 54&times;40)</td><td>54 &times; 63 / 40</td><td class="c">2</td><td>55,6 cm²</td></tr>
-        <tr><td class="l">Massive Stufenrippen voll (x = 400 &amp; 600, vor 11/8 Ausschn.)</td><td>52 &times; 61 / 50</td><td class="c">2</td><td>57,7 cm²</td></tr>
+        <tr><td class="l">Massive Stufenrippen voll (S1: 2&times;52&times;61 gekreuzt Y+Z, S2: 52&times;50 Y)</td><td>52 &times; 61 (2&times;) / 50</td><td class="c">3</td><td>89,4 cm²</td></tr>
         <tr><td class="l">Innenrippen (3&times; 52&times;61, 1&times; 52&times;50, 1&times; 52&times;38; vor Ausschnitt)</td><td>52 &times; 38&ndash;61</td><td class="c">5</td><td>140,9 cm²</td></tr>
-        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsabrett 2,0 mm (Brutto-Zuschnittfläche)</b></td><td class="c"><b>9 Rippen</b></td><td><b>254,3 cm²</b></td></tr>
+        <tr class="hi"><td class="l" colspan="3"><b>Summe Balsabrett 2,0 mm (Brutto-Zuschnittfläche)</b></td><td class="c"><b>10 Lagen</b></td><td><b>286,0 cm²</b></td></tr>
       </tbody>
     </table>
 
@@ -634,18 +634,18 @@
       <div class="mini-box">
         <strong>Leisten 8&times;8 &times; 1.000 mm (7 min. &rarr; 8 Stk bestellen)</strong>
         <ul>
-          <li><b>Hartes Minimum (7 Stangen):</b> Bei exakten Durchsteck-Längen durch die 2-mm-Stufenrippen (<span class="math">401 / 202 / 201 mm</span>) passen weder <span class="math">800 + 201</span> noch <span class="math">401 + 401 + 201</span> auf eine 1.000-mm-Stange.</li>
-          <li><b>Sauberer Schnittplan (7 Stangen):</b> St. 1 = <span class="math">800 + 192</span> (Rahmen S1 = 992 mm); St. 2 = <span class="math">800 + 130</span> (Rahmen S2 = 930 mm); St. 3&ndash;5 = <span class="math">3&times;(401+401 = 802 mm)</span>; St. 6 = <span class="math">3&times;202 + 201 = 807 mm</span>; St. 7 = <span class="math">2&times;201 = 402 mm</span> (598 mm Rest).</li>
+          <li><b>Hartes Minimum (7 Stangen):</b> Bei exakten Durchsteck-Längen durch die Stufenrippen (<span class="math">403 / 202 / 201 mm</span>) passen weder <span class="math">800 + 201</span> noch <span class="math">403 + 403 + 201</span> auf eine 1.000-mm-Stange.</li>
+          <li><b>Sauberer Schnittplan (7 Stangen):</b> St. 1&ndash;2 = je <span class="math">800 mm</span> (200 mm Rest); St. 3&ndash;5 = <span class="math">3&times;(403+403 = 806 mm)</span>; St. 6 = <span class="math">3&times;202 + 201 = 807 mm</span>; St. 7 = <span class="math">2&times;201 + 408 (alle 15 Rahmenstäbe) = 810 mm</span> (190 mm Rest).</li>
           <li><b>Bestellmenge: 8 Stangen</b> (7 für sauberen Zuschnitt + 1 Ersatzstange gegen Fehlschnitt / zum Aussortieren einer schweren oder krummen Leiste).</li>
         </ul>
       </div>
       <div class="mini-box">
         <strong>Bretter 1.000 &times; 100 mm (Faser längs)</strong>
         <ul>
-          <li><b>1,0 mm &ndash; warum mind. 3 Bretter trotz 1.550 cm²:</b> Streifen &ge; 50 mm (Deck 800&times;52, Boden 800&times;52, Wände A1 2&times;300&times;61, A2 2&times;200&times;50) passen <i>nie nebeneinander</i> auf 100 mm Breite &rarr; <b>2.400&ndash;2.600 mm</b> Gesamtlänge &gt; 2&times;1.000 mm!</li>
-          <li><b>1,0 mm Zuschnitt (3 Bretter):</b> B1 = Deck (800&times;52) + Wände A3 (2&times;200&times;38 im Rest); B2 = Boden A1 + Wand A1 L + Boden A2 (901 mm); B3 = Wand A1 R + Boden A3 + Wände A2 L/R (899 mm). &rarr; <b>4 Bretter</b> (+1 Reserve gegen Einreißen; 5 bei 45°-Stegfaser).</li>
+          <li><b>1,0 mm &ndash; warum mind. 3 Bretter trotz 1.550 cm²:</b> Streifen &ge; 50 mm (Deck 800&times;52, Boden 800&times;52, Wände A1 2&times;300&times;61, A2 2&times;200&times;50) passen <i>nie nebeneinander</i> auf 100 mm Breite &rarr; <b>2.600 mm</b> Gesamtlänge &gt; 2&times;1.000 mm!</li>
+          <li><b>1,0 mm Zuschnitt (3 Bretter):</b> B1 = Deck (800&times;52) + daneben Wände A3 (2&times;200&times;38); B2 = Boden A1 (403) + Wand A1 L (300) + Boden A2 (198) = 901 mm; B3 = Wand A1 R (300) + Boden A3 (199) + Wände A2 L/R (400) = 899 mm. &rarr; <b>4 Bretter</b> (+1 Reserve).</li>
           <li><b>0,8 mm (TF):</b> 2&times;(100&times;61) = 12 % Fläche &rarr; <b>1 Brett</b> (88 % Reserve bereits drin).</li>
-          <li><b>2,0 mm (Rippen):</b> 9 Rippen &approx; 500 mm &rarr; <b>1 Brett</b> (kompletter 2. Satz bereits drin).</li>
+          <li><b>2,0 mm (Rippen):</b> 10 Rippen-Lagen &approx; 520 mm (bei Y/Z-Faser) &rarr; <b>1 Brett</b> (480 mm Rest als Reserve drin).</li>
         </ul>
       </div>
     </div>

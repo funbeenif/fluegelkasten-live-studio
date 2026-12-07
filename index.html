@@ -1114,7 +1114,7 @@ function evaluateBeam(st, lab = {}) {
   const n_v1 = (dh1 > 0 || str_jmp1) ? Math.max(n_vert, 2 + n_mv1) : n_vert;
   const n_v2 = (dh2 > 0 || str_jmp2) ? Math.max(n_vert, 2 + n_mv2) : n_vert;
 
-  const ribTSecSafety = (F_s, dh_k, h_big, be_big, bi_big, nv) => {
+  const ribTSecSafety = (F_s, dh_k, h_big, be_big, bi_big, nv, t_rib) => {
     if (F_s <= 1e-4 || dh_k <= 1e-6) return [99.0, 99.0];
     const L_v = Math.max(10.0, h_big - t_ho - t_hu - be_big);
     const a_v = Math.min(dh_k, 0.45 * L_v);
@@ -1122,17 +1122,18 @@ function evaluateBeam(st, lab = {}) {
     const M_v = F_s * a_v * b_v / L_v;
     const Q_v = F_s * b_v / L_v;
     const b_eff = Math.max(b_vert, bi_big / Math.max(1, nv));
-    const A1 = b_eff * t_R, x1_c = t_R / 2.0;
-    const A2 = b_vert * b_vert, x2_c = t_R + b_vert / 2.0;
+    const A1 = b_eff * t_rib, x1_c = t_rib / 2.0;
+    const A2 = b_vert * b_vert, x2_c = t_rib + b_vert / 2.0;
     const xc = (A1 * x1_c + A2 * x2_c) / Math.max(1e-6, A1 + A2);
-    const I_T = (b_eff * t_R ** 3 / 12.0 + A1 * (x1_c - xc) ** 2) + (b_vert ** 4 / 12.0 + A2 * (x2_c - xc) ** 2);
-    const W_T = I_T / Math.max(1e-6, Math.max(xc, t_R + b_vert - xc));
+    const I_T = (b_eff * t_rib ** 3 / 12.0 + A1 * (x1_c - xc) ** 2) + (b_vert ** 4 / 12.0 + A2 * (x2_c - xc) ** 2);
+    const W_T = I_T / Math.max(1e-6, Math.max(xc, t_rib + b_vert - xc));
     const sig_v = M_v / W_T;
-    const tau_v = 1.5 * Q_v / Math.max(1e-6, b_vert * (b_vert + t_R));
+    const tau_v = 1.5 * Q_v / Math.max(1e-6, b_vert * (b_vert + t_rib));
     return [R_m_D / Math.max(sig_v, 1e-4), tau_B / Math.max(tau_v, 1e-4)];
   };
-  const [Sb1, Sq1] = ribTSecSafety(F_k1, dh_k1, h1, be1, bi1, n_v1);
-  const [Sb2, Sq2] = ribTSecSafety(F_k2, dh_k2, h2, be2, bi2, n_v2);
+  // Variante 1 (v3.0): Stufe 1 als 4-mm-Sperrholz-Stufenrippe (2*t_R gekreuzt Y+Z), Stufe 2 einfach (t_R)
+  const [Sb1, Sq1] = ribTSecSafety(F_k1, dh_k1, h1, be1, bi1, n_v1, 2.0 * t_R);
+  const [Sb2, Sq2] = ribTSecSafety(F_k2, dh_k2, h2, be2, bi2, n_v2, t_R);
   const S_b_rippe = Math.min(Sb1, Sb2);
   const S_q_rippe = Math.min(Sq1, Sq2);
   const S_rippe_flush = Math.min(S_b_rippe, S_q_rippe);
@@ -1149,7 +1150,7 @@ function evaluateBeam(st, lab = {}) {
   const n_active = activeCh.length;
   const n_ch_ok = activeCh.filter(c => c.ch_ok).length;
 
-  // Mass breakdown (plane end & step ribs with flush stringers + Schubfeldträger framing BEHIND step ribs -> TF free!)
+  // Mass breakdown (v3.0 Variante 1: 4 mm crossed S1 rib, hybrid S1 frame + left-side S2 frame -> TF 100% free!)
   const m_Kasten = chambers.reduce((s, c) => s + c.m_K, 0);
   const fl = (f_Loch > 0 && f_Loch < 1) ? f_Loch : f_Loch / 100;
   const keep = Math.max(0, 1 - fl);
@@ -1157,16 +1158,28 @@ function evaluateBeam(st, lab = {}) {
   const A_str1 = 2 * beo1 * beo1 + 2 * be1 * be1 + nso1 * bso1_s * Math.min(bso1_s, beo1) + nsu1 * bs1 * Math.min(bs1, be1);
   const A_str2 = 2 * beo2 * beo2 + 2 * be2 * be2 + nso2 * bso2_s * Math.min(bso2_s, beo2) + nsu2 * bs2 * Math.min(bs2, be2);
   const A_str3 = 2 * beo3 * beo3 + 2 * be3 * be3 + nso3 * bso3_s * Math.min(bso3_s, beo3) + nsu3 * bs3 * Math.min(bs3, be3);
-  const m_Stufenrippen = (Math.max(0, bi1 * hst1 - 0.5 * (A_str1 + A_str2)) + Math.max(0, bi2 * hst2 - 0.5 * (A_str2 + A_str3))) * t_R * (rho / 1e6);
+  const m_Stufenrippen = (2.0 * Math.max(0, bi1 * hst1 - 0.5 * (A_str1 + A_str2)) + Math.max(0, bi2 * hst2 - 0.5 * (A_str2 + A_str3))) * t_R * (rho / 1e6);
   const dv1_in = hR2 + ((stufen_dir === 'unten' && nso2 === 0) ? beo2 : ((stufen_dir === 'oben' && nsu2 === 0) ? be2 : 0));
-  const dv2_in = hR3 + ((stufen_dir === 'unten' && nso3 === 0) ? beo3 : ((stufen_dir === 'oben' && nsu3 === 0) ? be3 : 0));
-  const L_rahmen_1 = Math.min(n_v1, 2) * hR2 + Math.max(0, n_v1 - 2) * dv1_in + n_hr1 * Math.max(0, bi2 - n_v1 * b_vert);
-  const L_rahmen_2 = Math.min(n_v2, 2) * hR3 + Math.max(0, n_v2 - 2) * dv2_in + n_hr2 * Math.max(0, bi3 - n_v2 * b_vert);
+  const n_in_v1 = Math.max(0, n_v1 - 2);
+  const L_rahmen_1_in = (b_vert > 0 && n_v1 > 0)
+    ? (Math.max(0, bi1 - 2 * Math.max(be1, b_vert)) + n_in_v1 * Math.max(0, hR1 - b_vert))
+    : 0;
+  const L_rahmen_1_out = (b_vert > 0 && n_v1 > 0)
+    ? (2 * hR2 + Math.max(0, bi2 - Math.max(2, n_v2) * b_vert) + Math.max(0, bi2 - 2 * Math.max(beo2, b_vert)))
+    : 0;
+  const L_rahmen_1 = L_rahmen_1_in + L_rahmen_1_out;
+  // Stufe 2 komplett auf der linken (höheren) A2-Seite (x = 591..599 mm, Höhe hR2 / dv1_in):
+  const L_rahmen_2 = (b_vert > 0 && n_v2 > 0)
+    ? (Math.min(n_v2, 2) * hR2 + Math.max(0, n_v2 - 2) * dv1_in + n_hr2 * Math.max(0, bi2 - n_v2 * b_vert))
+    : 0;
   const L_rahmen_ges = L_rahmen_1 + L_rahmen_2;
+  const n_frame_stk = (b_vert > 0)
+    ? ((n_v1 > 0 ? (1 + n_in_v1 + 2 + Math.max(1, n_v2 - 1) + 1) : 0) + (n_v2 > 0 ? (n_v2 + n_hr2 * Math.max(0, n_v2 - 1)) : 0))
+    : 0;
   const m_Vert = L_rahmen_ges * b_vert * b_vert * (rho / 1e6);
   const n_int1 = n_vor + 1 + (x_S1 > x_R2 + 0.01 ? 1 : 0);
   const m_Innenrippen = (n_int1 * bi1 * hR1 + n_rib2 * bi2 * hR2 + n_rib3 * bi3 * hR3) * keep * t_R * (rho / 1e6);
-  const n_Rippen = 4 + n_int1 + n_rib2 + n_rib3;
+  const n_Rippen = 5 + n_int1 + n_rib2 + n_rib3;
   const m_Rippen = m_Endrippen + m_Stufenrippen + m_Innenrippen + m_Vert + m_Knoten;
   const m_Balsa = m_Kasten + m_Rippen;
   const G_L = m_Balsa / 3.0;
@@ -1297,7 +1310,7 @@ function evaluateBeam(st, lab = {}) {
     chambers, activeCh, rules, rules_ok, n_active, n_ch_ok, all_ok, step_ok,
     A_stirn_1, A_stirn_3, A_stirn_min, gap_o1, gap_u1, gap_min,
     be_o_durch, bs_o_durch, beo1, beo2, beo3, bso1_s, bso2_s, bso3_s, topSlots,
-    n_v1, n_v2, n_hr, n_hr1, n_hr2, hrLbl, n_k1, n_k2, n_eck_k1, n_eck_k2, dh_k1, dh_k2, L_rahmen_ges, n_int1,
+    n_v1, n_v2, n_hr, n_hr1, n_hr2, hrLbl, n_k1, n_k2, n_eck_k1, n_eck_k2, dh_k1, dh_k2, L_rahmen_1_in, L_rahmen_1_out, L_rahmen_1, L_rahmen_2, L_rahmen_ges, n_frame_stk, n_int1,
     A_str1, A_str2, A_str3, dh1, dh2, top_jmp1, bot_jmp1, top_jmp2, bot_jmp2,
     S_Zug, S_Druck, S_Knick, S_Beul_Haut, S_Steg, S_Knoten, S_b_rippe, S_q_rippe, F_knot_max, tau_knot, S_min_all, S_min_norm,
     m_Kasten, m_Endrippen, m_Stufenrippen, m_Innenrippen, m_Vert, m_Knoten, m_Rippen, n_Rippen, m_Balsa, G_L, G_W, Score,
@@ -1566,14 +1579,20 @@ function draw3D(res) {
         }
       }
     } else if (isStep) {
+      const isStep1 = Math.abs(xr - state.x_S1) < 0.5;
       const gR = res.geoAt(xr + 0.5);
       const hasStepH = (g.h > gR.h + 0.1);
       const topChg = (g.nso !== gR.nso || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.beo - gR.beo) > 0.1 || Math.abs(g.bso - gR.bso) > 0.1);
       const botChg = (g.nsu !== gR.nsu || Math.abs(g.b - gR.b) > 0.1 || Math.abs(g.beu - gR.beu) > 0.1 || Math.abs(g.bsu - gR.bsu) > 0.1);
       const hasStrJump = topChg || botChg;
-      // Massive step rib (0% cutout) centered on step [xr - t_R/2, xr + t_R/2] matching NX CAD (399..401 & 599..601)
-      const xr0 = xr - t_R / 2, xr1 = xr + t_R / 2;
-      addBox(xr0, xr1, -g.bi / 2, g.bi / 2, g.zTop + t_ho, g.zBot - t_hu, COL_RIB_STEP, 0.86 * ribFade, {}, '#1e3a8a', 1.1);
+      // Variante 1 (v3.0): Stufe 1 als 4-mm-Sperrholzrippe (Y-Lage 399..401 + Z-Lage 401..403), Stufe 2 einfach (599..601)
+      const xr0 = xr - t_R / 2;
+      const xrMid = xr + t_R / 2;
+      const xr1 = isStep1 ? (xr + 1.5 * t_R) : xrMid;
+      addBox(xr0, xrMid, -g.bi / 2, g.bi / 2, g.zTop + t_ho, g.zBot - t_hu, COL_RIB_STEP, 0.86 * ribFade, {}, '#1e3a8a', 1.1);
+      if (isStep1) {
+        addBox(xrMid, xr1, -g.bi / 2, g.bi / 2, g.zTop + t_ho, g.zBot - t_hu, '#2563eb', 0.88 * ribFade, {}, '#1e3a8a', 1.1);
+      }
 
       // Flush end-grain caps on BOTH faces of step rib (stringers pass through cutouts and end flush!)
       const drawCapAt = (xf, y0, y1, z0, z1, col) =>
@@ -1601,7 +1620,6 @@ function draw3D(res) {
             drawCapAt(xfR, sl.ya, sl.yb, zTiL, zTiL + g.hso, COL_INTER);
           }
         } else if (res.bs_o_durch > 0 && topChg) {
-          // Terminating top intermediate stringers (e.g. Str_OG_Zw1_L/R at x=401)
           const rIdx = new Set(res.topSlots(gR.sec, gR.bi).map(s => s.idx));
           for (const sl of res.topSlots(g.sec, g.bi)) {
             if (!rIdx.has(sl.idx)) drawCapAt(xfR, sl.ya, sl.yb, zTiL, zTiL + g.hso, COL_INTER);
@@ -1631,65 +1649,99 @@ function draw3D(res) {
         }
       }
 
-      // Schubfeldträger stringer framing BEHIND step rib [xr + t_R/2, xr + t_R/2 + bv] (in Sec 2 & 3 -> Testfeld 300-400 100% FREE!)
+      // Variante 1 (v3.0): Schubfeld-Stufenrahmen
+      //  - Stufe 1 Hybrid: Innen-Druckrahmen LINKS (391..399, NUR Mitte y=-18..+18 -> 8 mm Luft zu 0,8-mm-Testfeldwänden!)
+      //                    + Außenrahmen RECHTS hinter 4-mm-Sperrholzrippe (403..411 in A2)
+      //  - Stufe 2 Komplett LINKS auf höherer A2-Seite (591..599, direkter Druckschluss Str_UG_A2 <-> Str_UG_A3!)
       const bv = Number(state.b_vert);
       if (bv > 0 && (hasStepH || hasStrJump)) {
-        const yVerts = [-gR.bi / 2 + bv / 2, gR.bi / 2 - bv / 2];
-        const pushVert = (yc) => {
-          if (yVerts.every(yv => Math.abs(yv - yc) > bv * 0.95)) yVerts.push(yc);
-        };
-        const addMidVertsBot = (nStr, bStr) => {
-          if (nStr <= 0 || bStr <= 0) return;
-          const gap = (gR.bi - 2 * gR.beu - nStr * bStr) / (nStr + 1);
-          for (let s = 0; s < nStr; s++) pushVert(-gR.bi / 2 + gR.beu + gap * (s + 1) + bStr * s + bStr / 2);
-        };
-        const addMidVertsTop = () => {
-          if (res.bs_o_durch > 0) {
-            const sL = res.topSlots(g.sec, g.bi);
-            const rIdx = new Set(res.topSlots(gR.sec, gR.bi).map(s => s.idx));
-            for (const sl of sL) if (!rIdx.has(sl.idx)) pushVert(sl.yc);
-          } else {
-            for (const sl of res.topSlots(gR.sec, gR.bi)) pushVert(sl.yc);
+        if (isStep1) {
+          // Teil A: Innen-Druckrahmen LINKS (xr0 - bv .. xr0), streng eingerückt um >= max(beu, bv) vom Testfeld-Steg!
+          const xIn0 = xr0 - bv, xIn1 = xr0;
+          const yInMax = g.bi / 2 - Math.max(g.beu, bv);
+          if (yInMax > 1.0) {
+            if (state.stufen_dir === 'oben') {
+              // Oben gestuft: Druck/Zug-Querriegel oben unter OG-Stringern
+              const zH0 = zTiL + g.beo, zH1 = zTiL + g.beo + bv;
+              addBox(xIn0, xIn1, -yInMax, yInMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+              for (const sl of res.topSlots(g.sec, g.bi)) {
+                if (Math.abs(sl.yc) + bv / 2 <= yInMax + 0.2) {
+                  addBox(xIn0, xIn1, sl.yc - bv / 2, sl.yc + bv / 2, zH1, zBiL - g.beu, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+                }
+              }
+            } else {
+              // Unten (oder beidseitig) gestuft: horizontaler Druck-Querriegel auf Str_UG_A1_2/3 hinter Str_UG_A2_2 + 2 Innenpfosten
+              const zH0 = zBiL - g.beu - bv, zH1 = zBiL - g.beu;
+              addBox(xIn0, xIn1, -yInMax, yInMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+              if (g.nsu > 0 && g.bsu > 0) {
+                const gapL = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
+                for (let s = 0; s < g.nsu; s++) {
+                  const yc = -g.bi / 2 + g.beu + gapL * (s + 1) + g.bsu * s + g.bsu / 2;
+                  if (Math.abs(yc) + bv / 2 <= yInMax + 0.2 && zH0 > zTiL + g.beo + 0.5) {
+                    addBox(xIn0, xIn1, yc - bv / 2, yc + bv / 2, zTiL + g.beo, zH0, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+                  }
+                }
+              }
+            }
           }
-        };
-        const needBot = (hasStepH && (state.stufen_dir === 'unten' || state.stufen_dir === 'beide')) || botChg;
-        const needTop = (hasStepH && (state.stufen_dir === 'oben' || state.stufen_dir === 'beide')) || topChg;
-        if (needBot && needTop) {
-          if (res.bs_o_durch > 0 || gR.nso > gR.nsu) { addMidVertsTop(); addMidVertsBot(gR.nsu, gR.bsu); }
-          else { addMidVertsBot(gR.nsu, gR.bsu); addMidVertsTop(); }
-        } else if (needBot) {
-          addMidVertsBot(gR.nsu, gR.bsu);
-        } else if (needTop) {
-          addMidVertsTop();
-        }
-        const nTarget = Math.max(Math.round(Number(state.n_vert)), yVerts.length);
-        if (nTarget > yVerts.length && nTarget >= 2) {
-          const span = Math.max(bv, gR.bi - bv);
-          for (let i = 1; i < nTarget - 1; i++) {
-            pushVert(-span / 2 + span * i / (nTarget - 1));
+          // Teil B: Außenrahmen RECHTS hinter 4-mm-Sperrholzrippe (xr1 .. xr1 + bv in A2)
+          const xf0 = xr1, xf1 = xr1 + bv;
+          const yOutL = -gR.bi / 2, yOutR = gR.bi / 2 - bv;
+          if (zBiR - gR.beu > zTiR + gR.beo + 0.5) {
+            addBox(xf0, xf1, yOutL, yOutL + bv, zTiR + gR.beo, zBiR - gR.beu, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+            addBox(xf0, xf1, yOutR, yOutR + bv, zTiR + gR.beo, zBiR - gR.beu, COL_VERT, strAlpha, {}, '#115e59', 0.9);
           }
-        }
-        yVerts.sort((a, b) => a - b);
-        const xf0 = xr1, xf1 = xr1 + bv;
-        for (let iv = 0; iv < yVerts.length; iv++) {
-          const yc = yVerts[iv];
-          const isCorner = (iv === 0 || iv === yVerts.length - 1);
-          const zv0 = isCorner ? (zTiR + gR.beo) : ((state.stufen_dir === 'unten' && gR.nso === 0) ? zTiR : (zTiR + gR.beo));
-          const zv1 = isCorner ? (zBiR - gR.beu) : ((state.stufen_dir === 'oben' && gR.nsu === 0) ? zBiR : (zBiR - gR.beu));
-          if (zv1 > zv0 + 0.5) {
-            addBox(xf0, xf1, yc - bv / 2, yc + bv / 2, zv0, zv1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+          // Untere Querriegel zwischen Str_UG_A2 (auf Höhe zBiR - gR.beu .. zBiR)
+          const yBotStrs = [-gR.bi / 2, gR.bi / 2 - gR.beu];
+          if (gR.nsu > 0 && gR.bsu > 0) {
+            const gapR = (gR.bi - 2 * gR.beu - gR.nsu * gR.bsu) / (gR.nsu + 1);
+            for (let s = 0; s < gR.nsu; s++) yBotStrs.push(-gR.bi / 2 + gR.beu + gapR * (s + 1) + gR.bsu * s);
           }
-        }
-        // 2 horizontal crossbar rows (O + U) spanning clear gaps between verticals behind step rib
-        const zClearTop = zTiR + gR.beo, zClearBot = zBiR - gR.beu;
-        const zBars = (zClearBot - zClearTop >= 2 * bv - 0.1)
-          ? [[zClearTop, zClearTop + bv], [zClearBot - bv, zClearBot]]
-          : [[(zClearTop + zClearBot - bv) / 2, (zClearTop + zClearBot + bv) / 2]];
-        for (const [zb0, zb1] of zBars) {
-          for (let iv = 0; iv < yVerts.length - 1; iv++) {
-            const ya = yVerts[iv] + bv / 2, yb = yVerts[iv + 1] - bv / 2;
+          yBotStrs.sort((a, b) => a - b);
+          for (let iv = 0; iv < yBotStrs.length - 1; iv++) {
+            const ya = yBotStrs[iv] + (iv === 0 ? gR.beu : gR.bsu), yb = yBotStrs[iv + 1];
             if (yb > ya + 0.5) {
-              addBox(xf0, xf1, ya, yb, zb0, zb1, COL_VERT, strAlpha, {}, '#115e59', 0.85);
+              addBox(xf0, xf1, ya, yb, zBiR - gR.beu, zBiR, COL_VERT, strAlpha, {}, '#115e59', 0.85);
+            }
+          }
+          // Oberer Querriegel hinter abgesetzten OG-Zwischenstringern (auf Höhe zTiR .. zTiR + gR.beo)
+          if (gR.nso === 0 && gR.bi - 2 * gR.beo > 0.5) {
+            addBox(xf0, xf1, -gR.bi / 2 + gR.beo, gR.bi / 2 - gR.beo, zTiR, zTiR + gR.beo, COL_VERT, strAlpha, {}, '#115e59', 0.85);
+          }
+        } else {
+          // Stufe 2: Kompletter Stufenrahmen LINKS auf höherer A2-Seite [xr0 - bv, xr0]
+          const yVerts = [-g.bi / 2 + bv / 2, g.bi / 2 - bv / 2];
+          const pushVert = (yc) => {
+            if (yVerts.every(yv => Math.abs(yv - yc) > bv * 0.95)) yVerts.push(yc);
+          };
+          if (g.nsu > 0 && g.bsu > 0) {
+            const gapL = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
+            for (let s = 0; s < g.nsu; s++) pushVert(-g.bi / 2 + g.beu + gapL * (s + 1) + g.bsu * s + g.bsu / 2);
+          }
+          for (const sl of res.topSlots(g.sec, g.bi)) pushVert(sl.yc);
+          yVerts.sort((a, b) => a - b);
+          const xf0 = xr0 - bv, xf1 = xr0;
+          for (let iv = 0; iv < yVerts.length; iv++) {
+            const yc = yVerts[iv];
+            const isCorner = (iv === 0 || iv === yVerts.length - 1);
+            const zv0 = isCorner ? (zTiL + g.beo) : ((state.stufen_dir === 'unten' && g.nso === 0) ? zTiL : (zTiL + g.beo));
+            const zv1 = isCorner ? (zBiL - g.beu) : ((state.stufen_dir === 'oben' && g.nsu === 0) ? zBiL : (zBiL - g.beu));
+            if (zv1 > zv0 + 0.5) {
+              addBox(xf0, xf1, yc - bv / 2, yc + bv / 2, zv0, zv1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+            }
+          }
+          // 2 Querriegelreihen: untere exakt auf Kraftlinie von Str_UG_A3 (zBiR - gR.beu .. zBiR), obere unter OG
+          const zLow0 = (state.stufen_dir === 'oben') ? (zTiR) : Math.max(zTiL + g.beo, Math.min(zBiR - gR.beu, zBiL - g.beu - bv));
+          const zLow1 = zLow0 + bv;
+          const zHigh0 = (state.stufen_dir === 'oben') ? (zBiL - g.beu - bv) : (zTiL + g.beo);
+          const zHigh1 = zHigh0 + bv;
+          const zBars = (Math.abs(zLow0 - zHigh0) >= bv - 0.1) ? [[zHigh0, zHigh1], [zLow0, zLow1]] : [[zLow0, zLow1]];
+          for (const [zb0, zb1] of zBars) {
+            for (let iv = 0; iv < yVerts.length - 1; iv++) {
+              const ya = yVerts[iv] + bv / 2, yb = yVerts[iv + 1] - bv / 2;
+              if (yb > ya + 0.5) {
+                addBox(xf0, xf1, ya, yb, zb0, zb1, COL_VERT, strAlpha, {}, '#115e59', 0.85);
+              }
             }
           }
         }
@@ -1897,16 +1949,27 @@ function draw2DViews(res) {
     // Ribs + vertical stiffeners
     for (const xr of res.ribXs) {
       const isEnd = (xr < 0.5 || xr > state.L - 0.5);
-      const isStep = (Math.abs(xr - state.x_S1) < 0.5 || Math.abs(xr - state.x_S2) < 0.5);
+      const isStep1 = Math.abs(xr - state.x_S1) < 0.5;
+      const isStep2 = Math.abs(xr - state.x_S2) < 0.5;
+      const isStep = isStep1 || isStep2;
       const isM = !isEnd && !isStep && (Math.abs(xr - 300) < 0.5 || Math.abs(xr - 400) < 0.5);
       const g = res.geoAt(xr < 0.5 ? 0.5 : xr - 0.5);
       ctx.strokeStyle = (isEnd || isStep) ? '#1e3a8a' : (isM ? '#dc2626' : '#3b82f6');
-      ctx.lineWidth = (isEnd || isStep) ? 2.4 : (isM ? 1.8 : 1.1);
-      ctx.beginPath(); ctx.moveTo(X(xr), Z(g.zTop)); ctx.lineTo(X(xr), Z(g.zBot)); ctx.stroke();
+      ctx.lineWidth = isStep1 ? 3.6 : ((isEnd || isStep2) ? 2.4 : (isM ? 1.8 : 1.1));
+      ctx.beginPath(); ctx.moveTo(X(isStep1 ? xr + state.t_R / 2 : xr), Z(g.zTop)); ctx.lineTo(X(isStep1 ? xr + state.t_R / 2 : xr), Z(g.zBot)); ctx.stroke();
       if (isStep && state.n_vert > 0) {
         const gR = res.geoAt(xr + 0.5);
-        ctx.fillStyle = '#0d9488';
-        ctx.fillRect(X(xr + state.t_R / 2), Z(gR.zTop + t_ho + gR.beo), Math.max(2, state.b_vert * sx), Math.max(2, (gR.hSt - gR.beo - gR.beu) * sy));
+        if (isStep1) {
+          // Stufe 1 Hybrid: Innen-Druckrahmen links (Mitte, 8 mm Luft zu Testfeldwänden) + Außenrahmen rechts (403..411)
+          ctx.fillStyle = 'rgba(13,148,136,0.58)';
+          ctx.fillRect(X(xr - state.t_R / 2 - state.b_vert), Z(g.zTop + t_ho + g.beo), Math.max(2, state.b_vert * sx), Math.max(2, (g.hSt - g.beo - g.beu) * sy));
+          ctx.fillStyle = '#0d9488';
+          ctx.fillRect(X(xr + 1.5 * state.t_R), Z(gR.zTop + t_ho + gR.beo), Math.max(2, state.b_vert * sx), Math.max(2, (gR.hSt - gR.beo - gR.beu) * sy));
+        } else {
+          // Stufe 2: Kompletter Stufenrahmen LINKS auf höherer A2-Seite (591..599)
+          ctx.fillStyle = '#0d9488';
+          ctx.fillRect(X(xr - state.t_R / 2 - state.b_vert), Z(g.zTop + t_ho + g.beo), Math.max(2, state.b_vert * sx), Math.max(2, (g.hSt - g.beo - g.beu) * sy));
+        }
       }
       if (isStep && Number(state.l_ueb || 0) > 1) {
         const gR = res.geoAt(xr + 0.5);
@@ -2228,7 +2291,7 @@ function renderOverview(res) {
     { k: `7. Seitenwandbeulen Testfeld (300–400, ${lagLbl})`, sym: 'm_Beul,TF', val: fmt(res.m_beul_active, 2), unit: 'kg', req: `< ${fmt(state.m_Pruef, 0)} kg & zuerst (Fall I: ${fmt(res.m_beul_I, 2)} | III: ${fmt(res.m_beul_III, 2)} | Neb: ${nw ? fmt(nw.m_beul_web, 2) : '—'} kg)`, st: pill(res.m_beul_active < state.m_Pruef && res.tfFirst, res.m_beul_active >= state.m_Pruef ? 'beult nicht' : (res.tfFirst ? 'ok (TF zuerst)' : 'Neb früher!')) },
     { k: '8. Spitzendurchbiegung (Timoshenko-Balken)', sym: 'w_Timo(L)', val: fmt(res.w_ges, 2), unit: 'mm', req: `≥ 20 mm @ ${state.E_Balsa} MPa | w_M=${fmt(res.w_M, 2)} + w_Q=${fmt(res.w_Q, 2)} mm (κ=${fmt(res.kappa_min, 2)}–${fmt(res.kappa_max, 2)} | 2 GPa: ${fmt(res.w_Her20, 1)})`, st: pill(res.w_ges >= 20, res.w_ges >= 20 ? 'ok (≥ 20 mm)' : '< 20 mm') },
     { k: '9. Steg-Schubfestigkeit (exakt + Torsion)', sym: 'S_Steg,min', val: fmt(res.S_Steg, 2), unit: '[-]', req: `≥ ${fmt(state.S_min_steg, 1)} (τ_B = ${fmt(state.tau_B, 1)} MPa; 45°-Stegfaser für Reserve ≥ 2,0)`, st: pill(res.S_Steg >= state.S_min_steg, res.S_Steg >= state.S_min_steg ? (res.S_Steg >= 2.0 ? 'ok (≥ 2,0)' : 'ok') : 'prüfen') },
-    { k: '10. Stufenrippe (Schubfeld-Rahmen hinter Stufen)', sym: state.l_ueb > 0.01 ? 'S_Knoten' : 'S_Rippe', val: fmt(Math.min(res.S_Knoten, 99), 2), unit: '[-]', req: state.l_ueb > 0.01 ? `≥ ${fmt(state.S_min, 1)} (Durchst. ${state.l_ueb}×${fmt(state.t_knot, 1)}; F_max = ${Math.round(res.F_knot_max)} N)` : `bündig (l_ueb=0) | Rahmen ${res.n_v1}/${res.n_v2}v+${res.hrLbl}h×${state.b_vert} mm hinter Stufen (TF frei; S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}; F_max=${Math.round(res.F_knot_max)} N)`, st: pill(res.S_Knoten >= state.S_min, res.S_Knoten >= state.S_min ? 'ok' : (state.l_ueb > 0.01 ? 'prüfen' : 'Hinweis (bündig)'), state.l_ueb <= 0.01) },
+    { k: '10. Stufenrippe (Hybrid S1 + Rahmen S2 links)', sym: state.l_ueb > 0.01 ? 'S_Knoten' : 'S_Rippe', val: fmt(Math.min(res.S_Knoten, 99), 2), unit: '[-]', req: state.l_ueb > 0.01 ? `≥ ${fmt(state.S_min, 1)} (Durchst. ${state.l_ueb}×${fmt(state.t_knot, 1)}; F_max = ${Math.round(res.F_knot_max)} N)` : `bündig (l_ueb=0) | S1: 4 mm Sperrholz + Hybrid (TF frei!) · S2: links (A2) · ${Math.round(res.L_rahmen_ges)} mm (S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)})`, st: pill(res.S_Knoten >= state.S_min, res.S_Knoten >= state.S_min ? 'ok' : (state.l_ueb > 0.01 ? 'prüfen' : 'Hinweis (bündig)'), state.l_ueb <= 0.01) },
     { k: '11. Baubarkeit, Rippen-Stege & Regeln', sym: 'Prüfung', val: `${res.rules_ok}/6 | ${res.n_ch_ok}/${res.n_active}`, unit: '[-]', req: `Stegabstand ≥ ${fmt(res.gap_min, 1)} mm (OG ${fmt(res.gap_o1, 1)} / UG ${fmt(res.gap_u1, 1)}) · h_R,min=${fmt(res.hR_min, 1)} mm · A_Stirn≥1000`, st: pill(res.rules_ok === 6 && res.n_ch_ok === res.n_active, (res.rules_ok === 6 && res.n_ch_ok === res.n_active) ? 'ok' : 'prüfen') }
   ];
   document.getElementById('ovChecksTbody').innerHTML = checkRows.map(r => `
@@ -2245,9 +2308,9 @@ function renderOverview(res) {
   const massRows = [
     { k: 'Kastenstruktur (ohne Rippen)', sym: 'm_Kasten', val: fmt(res.m_Kasten, 2) + ' g', note: `${res.n_active} Kammern (L − 2·t_R)` },
     { k: 'Plane Endrippen (x = 0 & L)', sym: 'm_Endr.', val: fmt(res.m_Endrippen, 2) + ' g', note: `2 Stk plan, Stringer durchgef. (${Math.round(res.A_stirn_1)}/${Math.round(res.A_stirn_3)} mm²)` },
-    { k: 'Stufenrippen (netto) + Schubfeld-Rahmen', sym: 'm_Stufe', val: fmt(res.m_Stufenrippen + res.m_Vert, 2) + ' g', note: `2 Stufenrippen (${fmt(res.m_Stufenrippen, 2)} g) + Rahmen ${res.n_v1}/${res.n_v2}v+${res.hrLbl}h×${state.b_vert} hinter Stufen (${fmt(res.m_Vert, 2)} g)` },
+    { k: 'Stufenrippen (4+2 mm) + Schubfeld-Rahmen', sym: 'm_Stufe', val: fmt(res.m_Stufenrippen + res.m_Vert, 2) + ' g', note: `S1 4 mm Sperrholz + S2 2 mm (${fmt(res.m_Stufenrippen, 2)} g) + Rahmen ${Math.round(res.L_rahmen_ges)} mm (${fmt(res.m_Vert, 2)} g)` },
     { k: 'Opt. Durchsteck-Stringer + Knoten', sym: 'm_Knoten', val: fmt(res.m_Knoten, 2) + ' g', note: state.l_ueb > 0.01 ? `l_ueb=${state.l_ueb} mm, t_knot=${fmt(state.t_knot, 1)} mm` : 'bündig an Stufenrippen (l_ueb = 0)' },
-    { k: `Innenrippen (${res.n_Rippen - 4} Stk, Loch ${state.f_Loch} %)`, sym: 'm_Innenr.', val: fmt(res.m_Innenrippen, 2) + ' g', note: `t_R=${fmt(state.t_R, 1)} mm` },
+    { k: `Innenrippen (${res.n_Rippen - 5} Stk, Loch ${state.f_Loch} %)`, sym: 'm_Innenr.', val: fmt(res.m_Innenrippen, 2) + ' g', note: `t_R=${fmt(state.t_R, 1)} mm` },
     { k: 'Balsaholz gesamt (Schritt 1)', sym: 'm_Balsa', val: fmt(res.m_Balsa, 2) + ' g', note: 'identisch mit Teileliste Tab 6 & Blatt 07', bold: true },
     { k: 'Leimmasse (Schritt 2 − Schritt 1)', sym: 'G_L', val: fmt(res.m_Leim_eff, 2) + ' g', note: res.hasLabMass ? 'LBL-Wägung' : 'Pauschale 25 % von G_W' },
     { k: 'Kastengewicht (Wettbewerb, Schritt 2)', sym: 'G_W', val: fmt(res.G_W_eff, 2) + ' g', note: 'ohne Prüfstand-Endplatten', hi: true },
@@ -2346,43 +2409,46 @@ function renderBOM(res) {
   const osS2R = (hasBsO && sd === 'unten' && Math.abs(b2 - b3) <= 0.001) ? Math.max(0, nso3 - nso2) : (((res.dh2 > 0 && sd !== 'unten') || res.top_jmp2) ? nso3 : 0);
   const usS1 = ((res.dh1 > 0 && sd !== 'oben') || res.bot_jmp1) ? 1 : 0;
   const usS2 = ((res.dh2 > 0 && sd !== 'oben') || res.bot_jmp2) ? 1 : 0;
+  // Variante 1 (v3.0): S1-Stringer aus A1 laufen bündig durch die doppelte 4-mm-Stufenrippe (+1.5*tR = 403 mm)
   const dV_flush = (
-    2 * oeS1 * beo1 * beo1 + 2 * ueS1 * be1 * be1 + osS1L * bso1 * hso1 + usS1 * nsu1 * bs1 * hsu1 +
-    2 * (oeS1 + oeS2) * beo2 * beo2 + 2 * (ueS1 + ueS2) * be2 * be2 + (osS1R + osS2L) * bso2 * hso2 + (usS1 + usS2) * nsu2 * bs2 * hsu2 +
-    2 * oeS2 * beo3 * beo3 + 2 * ueS2 * be3 * be3 + osS2R * bso3 * hso3 + usS2 * nsu3 * bs3 * hsu3
-  ) * (tR / 2);
-  const lE1o = x1 + oeS1 * tR / 2, lE1u = x1 + ueS1 * tR / 2;
+    (2 * oeS1 * beo1 * beo1 + 2 * ueS1 * be1 * be1 + osS1L * bso1 * hso1 + usS1 * nsu1 * bs1 * hsu1) * (1.5 * tR) +
+    (
+      2 * (oeS1 + oeS2) * beo2 * beo2 + 2 * (ueS1 + ueS2) * be2 * be2 + (osS1R + osS2L) * bso2 * hso2 + (usS1 + usS2) * nsu2 * bs2 * hsu2 +
+      2 * oeS2 * beo3 * beo3 + 2 * ueS2 * be3 * be3 + osS2R * bso3 * hso3 + usS2 * nsu3 * bs3 * hsu3
+    ) * (tR / 2)
+  );
+  const lE1o = x1 + oeS1 * 1.5 * tR, lE1u = x1 + ueS1 * 1.5 * tR;
   const lE2o = (x2 - x1) + (oeS1 + oeS2) * tR / 2, lE2u = (x2 - x1) + (ueS1 + ueS2) * tR / 2;
   const lE3o = (L - x2) + oeS2 * tR / 2, lE3u = (L - x2) + ueS2 * tR / 2;
-  const lS1 = (osS1L === nso1 && usS1 === 1) ? `${x1 + tR / 2}` : `${x1}`;
+  const lS1 = (osS1L === nso1 && usS1 === 1) ? `${x1 + 1.5 * tR}` : `${x1}`;
   const lS2 = lU > 0 ? `${x2 - x1} / +${lU}` : `${(x2 - x1) + (usS1 + usS2) * tR / 2}`;
   const lS3 = lU > 0 ? `${L - x2} / +${lU}` : `${(L - x2) + usS2 * tR / 2}`;
   const lenE1 = lE1o === lE1u ? `${lE1u}` : `${lE1o} / ${lE1u}`;
   const lenE2 = lU > 0 ? `${x2 - x1} / +${lU}` : (lE2o === lE2u ? `${lE2u}` : `${lE2o} / ${lE2u}`);
   const lenE3 = lU > 0 ? `${L - x2} / +${lU}` : (lE3o === lE3u ? `${lE3u}` : `${lE3o} / ${lE3u}`);
-  const nFrameStk = res.n_v1 + res.n_v2 + res.n_hr1 * Math.max(0, res.n_v1 - 1) + res.n_hr2 * Math.max(0, res.n_v2 - 1);
+  const nFrameStk = res.n_frame_stk;
 
   const items = [
     [1, 'Deckhaut außen (Abschn. 1)', `Brett ${fmt(tho, 1)} mm`, `${fmt(bi1, 1)} × ${fmt(tho, 1)}`, `${x1}`, 1, ((x1 - 100) * bi1 + 100 * bi1tf) * tho * rhoF, 'außen auf Stringer, ohne Ecküberlappung'],
     [2, 'Deckhaut außen (Abschn. 2)', `Brett ${fmt(tho, 1)} mm`, `${fmt(bi2, 1)} × ${fmt(tho, 1)}`, `${x2 - x1}`, 1, (x2 - x1) * bi2 * tho * rhoF, 'bündig an Stufenrippen (Folie 17)'],
     [3, 'Deckhaut außen (Abschn. 3)', `Brett ${fmt(tho, 1)} mm`, `${fmt(bi3, 1)} × ${fmt(tho, 1)}`, `${L - x2}`, 1, (L - x2) * bi3 * tho * rhoF, 'plan an Endrippe x = L'],
-    [4, 'Bodenhaut außen (Abschn. 1)', `Brett ${fmt(thu, 1)} mm`, `${fmt(bi1, 1)} × ${fmt(thu, 1)}`, `${x1 + tR / 2}`, 1, ((x1 - 100) * bi1 + 100 * bi1tf) * thu * rhoF, 'außen bis Außenkante Rippe x_S1 (bündig)'],
-    [5, 'Bodenhaut außen (Abschn. 2)', `Brett ${fmt(thu, 1)} mm`, `${fmt(bi2, 1)} × ${fmt(thu, 1)}`, `${x2 - x1}`, 1, (x2 - x1) * bi2 * thu * rhoF, 'hinter Rippe x_S1 bis Außenkante Rippe x_S2'],
+    [4, 'Bodenhaut außen (Abschn. 1)', `Brett ${fmt(thu, 1)} mm`, `${fmt(bi1, 1)} × ${fmt(thu, 1)}`, `${x1 + 1.5 * tR}`, 1, ((x1 - 100) * bi1 + 100 * bi1tf) * thu * rhoF, 'außen bis Rückseite 4-mm-Stufenrippe x_S1 (bündig)'],
+    [5, 'Bodenhaut außen (Abschn. 2)', `Brett ${fmt(thu, 1)} mm`, `${fmt(bi2, 1)} × ${fmt(thu, 1)}`, `${x2 + tR / 2 - (x1 + 1.5 * tR)}`, 1, (x2 - x1) * bi2 * thu * rhoF, 'hinter 4-mm-Rippe x_S1 bis Außenkante Rippe x_S2'],
     [6, 'Bodenhaut außen (Abschn. 3)', `Brett ${fmt(thu, 1)} mm`, `${fmt(bi3, 1)} × ${fmt(thu, 1)}`, `${L - x2 - tR / 2}`, 1, (L - x2) * bi3 * thu * rhoF, 'hinter Rippe x_S2 plan bis Endrippe x = L'],
     [7, 'Seitenwände Testfeld (300–400)', `Brett ${fmt(ttf, 1)} mm`, `${fmt(hs1, 1)} × ${fmt(ttf, 1)}`, '100', 2, 2 * 100 * hs1 * ttf * rhoF, 'Beulfeld (0°-Faser, KEINE Seiten-Stringer)'],
-    [8, 'Seitenwände Abschn. 1 (außerh. TF)', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs1, 1)} × ${fmt(tst, 1)}`, `${x1 - 100}`, 2, 2 * (x1 - 100) * hs1 * tst * rhoF, '0–300 (+ 400–x_S1); opt. ±45°-Faser'],
-    [9, 'Seitenwände Abschn. 2', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs2, 1)} × ${fmt(tst, 1)}`, `${x2 - x1}`, 2, 2 * (x2 - x1) * hs2 * tst * rhoF, 'opt. ±45°-Faser für extra Schubreserve'],
-    [10, 'Seitenwände Abschn. 3', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs3, 1)} × ${fmt(tst, 1)}`, `${L - x2}`, 2, 2 * (L - x2) * hs3 * tst * rhoF, 'opt. ±45°-Faser, plan an Endrippe x = L'],
-    [11, 'Eckstringer Abschn. 1 (Wurzel)', hasBeO ? `OG ${beo1} / UG ${be1}` : `Leiste ${be1}×${be1}`, hasBeO ? `${beo1}×${beo1} & ${be1}×${be1}` : `${be1} × ${be1}`, lenE1, 4, (2 * beo1 * beo1 * lE1o + 2 * be1 * be1 * lE1u) * rhoF, hasBeO ? `2× OG durchgehend 0–800 (1 Stk!), 2× UG ${lE1u} mm bündig durch Rippe x_S1` : 'durch Rippe x=0 & x_S1 bündig'],
-    [12, 'Eckstringer Abschn. 2', hasBeO ? `OG ${beo2} / UG ${be2}` : `Leiste ${be2}×${be2}`, hasBeO ? `${beo2}×${beo2} & ${be2}×${be2}` : `${be2} × ${be2}`, lenE2, 4, (2 * beo2 * beo2 * lE2o + 2 * be2 * be2 * lE2u + res.n_eck_k1 * lU * be2 * be2) * rhoF, hasBeO ? `2× OG läuft durch (Teil 0–800), 2× UG ${lE2u} mm bündig durch x_S1 & x_S2` : 'bündig durch Rippe x_S1 & x_S2'],
+    [8, 'Seitenwände Abschn. 1 (außerh. TF)', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs1, 1)} × ${fmt(tst, 1)}`, `${x1 - 100}`, 2, 2 * (x1 - 100) * hs1 * tst * rhoF, '0–300 (+ 400–x_S1); 0° längs (opt. 90° vertikal)'],
+    [9, 'Seitenwände Abschn. 2', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs2, 1)} × ${fmt(tst, 1)}`, `${x2 - x1}`, 2, 2 * (x2 - x1) * hs2 * tst * rhoF, '0° längs (opt. 90° vertikal für > 20 kg Beulsicherheit)'],
+    [10, 'Seitenwände Abschn. 3', `Brett ${fmt(tst, 1)} mm`, `${fmt(hs3, 1)} × ${fmt(tst, 1)}`, `${L - x2}`, 2, 2 * (L - x2) * hs3 * tst * rhoF, '0° längs (opt. 90°), plan an Endrippe x = L'],
+    [11, 'Eckstringer Abschn. 1 (Wurzel)', hasBeO ? `OG ${beo1} / UG ${be1}` : `Leiste ${be1}×${be1}`, hasBeO ? `${beo1}×${beo1} & ${be1}×${be1}` : `${be1} × ${be1}`, lenE1, 4, (2 * beo1 * beo1 * lE1o + 2 * be1 * be1 * lE1u) * rhoF, hasBeO ? `2× OG durchgehend 0–800 (1 Stk!), 2× UG ${lE1u} mm bündig durch 4-mm-Rippe x_S1` : 'durch Rippe x=0 & 4-mm-Rippe x_S1 bündig'],
+    [12, 'Eckstringer Abschn. 2', hasBeO ? `OG ${beo2} / UG ${be2}` : `Leiste ${be2}×${be2}`, hasBeO ? `${beo2}×${beo2} & ${be2}×${be2}` : `${be2} × ${be2}`, lenE2, 4, (2 * beo2 * beo2 * lE2o + 2 * be2 * be2 * lE2u + res.n_eck_k1 * lU * be2 * be2) * rhoF, hasBeO ? `2× OG läuft durch (Teil 0–800), 2× UG ${lE2u} mm bündig durch 4-mm-Rippe x_S1 & x_S2` : 'bündig durch Rippe x_S1 & x_S2'],
     [13, 'Eckstringer Abschn. 3 (Spitze)', hasBeO ? `OG ${beo3} / UG ${be3}` : `Leiste ${be3}×${be3}`, hasBeO ? `${beo3}×${beo3} & ${be3}×${be3}` : `${be3} × ${be3}`, lenE3, 4, (2 * beo3 * beo3 * lE3o + 2 * be3 * be3 * lE3u + res.n_eck_k2 * lU * be3 * be3) * rhoF, hasBeO ? `2× OG endet plan x=L, 2× UG ${lE3u} mm bündig durch x_S2 & x=L` : 'bündig durch Rippe x_S2 & x=L'],
-    [14, 'Zwischenstringer Abschn. 1 (o + u)', hasBsO ? `OG ${bso1} / UG ${bs1}` : `Leiste ${bs1}×${bs1}`, hasBsO ? `${bso1}×${hso1} & ${bs1}×${hsu1}` : `${bs1} × ${hsu1}`, lS1, nso1 + nsu1, ((nso1 * x1 + osS1L * tR / 2) * bso1 * hso1 + nsu1 * (x1 + usS1 * tR / 2) * bs1 * hsu1) * rhoF, hasBsO ? `OG & UG je ${x1 + tR / 2} mm bündig durch Rippe x=0 & x_S1` : 'durch Endrippe x=0 & Stufenrippe 1 bündig'],
-    [15, 'Zwischenstringer Abschn. 2', hasBsO ? `OG ${bso2} / UG ${bs2}` : `Leiste ${bs2}×${bs2}`, hasBsO ? `${bso2}×${hso2} & ${bs2}×${hsu2}` : `${bs2} × ${hsu2}`, lS2, nso2 + nsu2, ((nso2 * (x2 - x1) + (osS1R + osS2L) * tR / 2) * bso2 * hso2 + (nsu2 * ((x2 - x1) + (usS1 + usS2) * tR / 2) + res.n_k1 * lU) * bs2 * hsu2) * rhoF, `UG ${(x2 - x1) + (usS1 + usS2) * tR / 2} mm bündig durch Rippe x_S1 & x_S2 (TF frei)`],
+    [14, 'Zwischenstringer Abschn. 1 (o + u)', hasBsO ? `OG ${bso1} / UG ${bs1}` : `Leiste ${bs1}×${bs1}`, hasBsO ? `${bso1}×${hso1} & ${bs1}×${hsu1}` : `${bs1} × ${hsu1}`, lS1, nso1 + nsu1, ((nso1 * x1 + osS1L * 1.5 * tR) * bso1 * hso1 + nsu1 * (x1 + usS1 * 1.5 * tR) * bs1 * hsu1) * rhoF, hasBsO ? `OG & UG je ${x1 + 1.5 * tR} mm bündig durch Rippe x=0 & 4-mm-Rippe x_S1` : 'durch Endrippe x=0 & 4-mm-Stufenrippe 1 bündig'],
+    [15, 'Zwischenstringer Abschn. 2', hasBsO ? `OG ${bso2} / UG ${bs2}` : `Leiste ${bs2}×${bs2}`, hasBsO ? `${bso2}×${hso2} & ${bs2}×${hsu2}` : `${bs2} × ${hsu2}`, lS2, nso2 + nsu2, ((nso2 * (x2 - x1) + (osS1R + osS2L) * tR / 2) * bso2 * hso2 + (nsu2 * ((x2 - x1) + (usS1 + usS2) * tR / 2) + res.n_k1 * lU) * bs2 * hsu2) * rhoF, `UG ${(x2 - x1) + (usS1 + usS2) * tR / 2} mm bündig durch 4-mm-Rippe x_S1 & x_S2 (TF frei)`],
     [16, 'Zwischenstringer Abschn. 3 (Spitze ≥ 6 mm)', hasBsO ? `OG ${bso3} / UG ${bs3}` : `Leiste ${bs3}×${bs3}`, hasBsO ? `${bso3}×${hso3} & ${bs3}×${hsu3}` : `${bs3} × ${hsu3}`, lS3, nso3 + nsu3, ((nso3 * (L - x2) + osS2R * tR / 2) * bso3 * hso3 + (nsu3 * ((L - x2) + usS2 * tR / 2) + res.n_k2 * lU) * bs3 * hsu3) * rhoF, `≥ 6 mm, ${(L - x2) + usS2 * tR / 2} mm bündig durch Rippe x_S2 & x=L`],
     [17, 'Plane Endrippen (x = 0 & L, netto)', `Brett ${fmt(tR, 1)} mm`, `${b1}×${h1} & ${b3}×${h3}`, `${fmt(tR, 1)} (Dicke)`, 2, ((b1 * h1 - A0) + (b3 * h3 - AL)) * tR * rhoF, 'plane Klebefläche ≥ 1000 mm², Ausschn. f. Str.'],
-    [18, 'Massive Stufenrippen (x_S1 & x_S2, netto)', `Brett ${fmt(tR, 1)} mm`, `${Math.round(bi1)}×${Math.round(hs1)} & ${Math.round(bi2)}×${Math.round(hs2)}`, `${fmt(tR, 1)} (Dicke)`, 2, res.m_Stufenrippen - dV_flush * rhoF, '0 % Loch, netto nach allen Stringer-Ausschnitten (bündig)'],
-    [19, 'Innenrippen (Pflicht- & reguläre)', `Brett ${fmt(tR, 1)} mm`, `Loch ${state.f_Loch} %`, `${fmt(tR, 1)} (Dicke)`, res.n_int1 + nrib2 + nrib3, (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3) * keep * tR * rhoF, 'inkl. Pflichtrippe 300 mm (u. 400 falls x_S1>400)'],
-    [20, 'Schubfeld-Rahmen hinter Stufenrippen', `Leiste ${bv}×${bv}`, `${bv} × ${bv}`, `${Math.round(res.L_rahmen_ges)} ges.`, nFrameStk, res.m_Vert, 'hinter Rippe x_S1 (A2) & x_S2 (A3) — Testfeld 300–400 frei'],
+    [18, 'Massive Stufenrippen (S1: 4 mm Y+Z · S2: 2 mm)', `Brett ${fmt(tR, 1)} mm`, `2×${Math.round(bi1)}×${Math.round(hs1)} & ${Math.round(bi2)}×${Math.round(hs2)}`, `${fmt(2 * tR, 1)} / ${fmt(tR, 1)}`, 3, res.m_Stufenrippen - dV_flush * rhoF, 'S1 2×2 mm gekreuzt (Y+Z Sperrholz), S2 2 mm (Y); 0 % Loch, netto'],
+    [19, 'Innenrippen (Pflicht- & reguläre)', `Brett ${fmt(tR, 1)} mm`, `Loch ${state.f_Loch} %`, `${fmt(tR, 1)} (Dicke)`, res.n_int1 + nrib2 + nrib3, (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3) * keep * tR * rhoF, 'inkl. Pflichtrippe 300 mm (u. 400 falls x_S1>400), Y-Faser'],
+    [20, 'Schubfeld-Stufenrahmen (S1 Hybrid + S2 links)', `Leiste ${bv}×${bv}`, `${bv} × ${bv}`, `${Math.round(res.L_rahmen_ges)} ges.`, nFrameStk, res.m_Vert, `S1: ${Math.round(res.L_rahmen_1_in)} mm innen links (8 mm TF-Luft) + ${Math.round(res.L_rahmen_1_out)} mm rechts · S2: ${Math.round(res.L_rahmen_2)} mm links (A2)`],
     [21, 'Opt. Längs-Knotenbleche (nur falls l_ueb>0)', `Brett ${fmt(tK / 2, 1)} mm`, `(Δh+b_s) × ${fmt(tK / 2, 1)}`, `${lU}`, lU > 0 ? 2 * (res.n_k1 + res.n_k2) : 0, lU * tK * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)) * rhoF, 'bei l_ueb = 0 mm nicht benötigt (0 Stk)']
   ];
   const totStk = items.reduce((s, r) => s + r[5], 0);
@@ -2409,7 +2475,7 @@ function renderBOM(res) {
       <td class="py-1.5 px-2">${Math.abs(totMass - res.m_Balsa) < 0.05 ? '= m_Balsa exakt' : 'prüfen'}</td>
     </tr>`;
 
-  // Aggregate order list dynamically (exact flush lengths + framing behind step ribs!)
+  // Aggregate order list dynamically (exact flush lengths + Variante 1 step frames!)
   const barMap = new Map();
   const addBar = (sz, len) => { if (len > 0.1 && sz > 0) barMap.set(sz, (barMap.get(sz) || 0) + len); };
   addBar(beo1, 2 * lE1o);
@@ -2418,8 +2484,8 @@ function renderBOM(res) {
   addBar(be2, 2 * lE2u + res.n_eck_k1 * lU);
   addBar(beo3, 2 * lE3o);
   addBar(be3, 2 * lE3u + res.n_eck_k2 * lU);
-  addBar(bso1, nso1 * x1 + osS1L * tR / 2);
-  addBar(bs1, nsu1 * (x1 + usS1 * tR / 2));
+  addBar(bso1, nso1 * x1 + osS1L * 1.5 * tR);
+  addBar(bs1, nsu1 * (x1 + usS1 * 1.5 * tR));
   addBar(bso2, nso2 * (x2 - x1) + (osS1R + osS2L) * tR / 2);
   addBar(bs2, nsu2 * ((x2 - x1) + (usS1 + usS2) * tR / 2) + res.n_k1 * lU);
   addBar(bso3, nso3 * (L - x2) + osS2R * tR / 2);
@@ -2448,7 +2514,7 @@ function renderBOM(res) {
   addWide(ttf, hs1, 200);
   addSheet(tst, 2 * ((x1 - 100) * hs1 + (x2 - x1) * hs2 + (L - x2) * hs3));
   addWide(tst, hs1, 2 * (x1 - 100)); addWide(tst, hs2, 2 * (x2 - x1)); addWide(tst, hs3, 2 * (L - x2));
-  addSheet(tR, (b1 * h1 + b3 * h3) + (bi1 * hs1 + bi2 * hs2) + (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3));
+  addSheet(tR, (b1 * h1 + b3 * h3) + (2 * bi1 * hs1 + bi2 * hs2) + (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3));
   addSheet(tK / 2, 2 * lU * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)));
   const sheetsSorted = [...sheetMap.entries()].sort((a, b) => a[0] - b[0]);
   const sheetCnt = (th, cm2) => {
@@ -2495,7 +2561,7 @@ function renderBOM(res) {
     { ok: res.A_stirn_min >= 1000, t: 'Endplatten-Stirnfläche ≥ 1.000 mm²', d: `Wurzel = ${Math.round(res.A_stirn_1)} mm² · Spitze = ${Math.round(res.A_stirn_3)} mm² (Mindestfläche 1.000 mm²).` },
     { ok: res.gap_min >= 5.0, warn: res.gap_min < 5.0, t: `Rippen-Stegabstand zwischen Stringerlöchern (min. ${fmt(res.gap_min, 1)} mm)`, d: hasBeO ? `Durchlauf-Obergurt ohne Stoß (Eck ${beo1}×${beo1} über 0–800 mm, Zw.-Stringer ${bso1}×${bso1} auf fester y-Spur); verbleibender Balsasteg zwischen Stringer-Ausschnitten: OG ${fmt(res.gap_o1, 1)} mm, UG min. ${fmt(res.gap_min, 1)} mm.` : `Verbleibender Balsasteg zwischen Stringer-Ausschnitten in den Rippen: OG ${fmt(res.gap_o1, 1)} mm, min. ${fmt(res.gap_min, 1)} mm.` },
     { ok: true, t: 'Plane Endrippen & Ausrichtung Endplatten (LÖCHER UNTEN!)', d: 'An beiden Enden ebene Endrippe (Stringer durchgehend plan abgefeilt). Einspannung & Lasteinleitung mittig im Rechteck — Lasteinleitung mit Löchern UNTEN!' },
-    { ok: res.step_ok, warn: lU <= 0.01 && res.S_Knoten < state.S_min, t: 'Querschnittssprünge bündig + Schubfeld-Rahmen hinter Stufenrippen', d: lU > 0.01 ? `Gestufte Stringer um ${lU} mm durchgesteckt & über Knotenbleche abgestützt (S_Knoten = ${fmt(Math.min(res.S_Knoten, 99), 2)}).` : `Alle Stringer laufen durch Ausschnitte in den Stufenrippen und enden beidseitig bündig. Die ${res.n_v1}/${res.n_v2} vert. (${bv}×${bv} mm) + ${res.hrLbl} horiz. Rahmenstringer sitzen HINTER den Stufenrippen (in A2/A3), damit das Testfeld 300–400 mm zu 100 % frei bleibt (T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}).` },
+    { ok: res.step_ok, warn: lU <= 0.01 && res.S_Knoten < state.S_min, t: 'Querschnittssprünge bündig + Stufenrahmen (S1 Hybrid + S2 links)', d: lU > 0.01 ? `Gestufte Stringer um ${lU} mm durchgesteckt & über Knotenbleche abgestützt (S_Knoten = ${fmt(Math.min(res.S_Knoten, 99), 2)}).` : `Stufe 1 (x=${x1}): 4-mm-Sperrholzrippe (2×2 mm gekreuzt Y+Z) + Hybrid-Rahmen (Innen-Druckrahmen ${Math.round(res.L_rahmen_1_in)} mm links mit 8 mm Luft zu den 0,8-mm-Testfeldwänden + Außenrahmen ${Math.round(res.L_rahmen_1_out)} mm rechts). Stufe 2 (x=${x2}): kompletter Rahmen (${Math.round(res.L_rahmen_2)} mm) links auf höherer A2-Seite (direkter Druckschluss A2↔A3; T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}).` },
     { ok: true, t: '3-Schritt-Massenmessung im LBL', d: 'Schritt 1: Alle Einzelteile vor Einbau wiegen (Tabelle unten / Blatt 07). Schritt 2: Getrockneter Träger ohne Endplatten. Schritt 3: Mit aufgeklebten Endplatten.' }
   ];
   document.getElementById('bomChecklist').innerHTML = chkItems.map(c => {
