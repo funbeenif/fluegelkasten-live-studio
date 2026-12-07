@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Siemens NX Open Python-Journal: Orthotrope Balsa-Materialien für K1.03 (v3.0)
+Siemens NX Open Python-Journal: Orthotrope Balsa-Materialien für K1.03 (v3.1)
 =============================================================================
 HAW Hamburg · HFL WiSe 2026/27 · Gruppe 5
 Kompatibel mit: Siemens NX 2412 Series & Designcenter NX 2606
@@ -40,7 +40,7 @@ Anwendung in Siemens NX (englische Oberfläche):
   3. Diese Datei (nx_k103_balsa_material.py) auswählen -> Run
   4. Kontrolle:
        - Materialien: Tools -> Materials -> Manage Materials (6 lokale Balsa-Materialien)
-       - Gesamtmasse: File -> Properties -> Mass -> Sollwert netto ca. 0.0848 kg (84,76 g)
+       - Gesamtmasse: File -> Properties -> Mass -> Sollwert netto ca. 0.0849 kg (84,88 g)
 """
 
 import re
@@ -61,7 +61,7 @@ except Exception:
 
 
 # ============================================================================
-# 1. MATERIALDATEN (1:1 abgeglichen mit Auslegung K1.03 v3.0 & Simcenter Nastran)
+# 1. MATERIALDATEN (1:1 abgeglichen mit Auslegung K1.03 v3.1 & Simcenter Nastran)
 #    Alle Tensoren sind exakt gedrehte Kopien von Balsa Brett/Leiste für
 #    CORDM = Absolute (1=X, 2=Y, 3=Z) -> identische Eigenwerte, positiv definit.
 # ============================================================================
@@ -180,7 +180,7 @@ MATERIALS = [
         "name": "Balsa_Leiste_FaserY",
         "category": "Wood",
         "description": (
-            "Balsa Leistenware 8x8 mm K1.03 Faser Y (Layer 50 *_Hor_*: 10 Querriegel) | "
+            "Balsa Leistenware 8x8 mm K1.03 Faser Y (Layer 50 *_Hor_*: 8 Querriegel) | "
             "rho=150 kg/m3, E2=3000 MPa, E1=E3=100 MPa, G12=G23=150 MPa, G13=50 MPa, "
             "nu12=0.010, nu13=nu23=0.30"
         ),
@@ -770,7 +770,7 @@ def main():
         lw.WriteLine("FEHLER: Bitte zuerst das K1.03-Einzelteil (.prt) in Siemens NX öffnen!")
         return
 
-    lw.WriteLine("=== Weise orthotrope Balsa-Materialien für K1.03 (v3.0, X/Y/Z-Faser) zu ===")
+    lw.WriteLine("=== Weise orthotrope Balsa-Materialien für K1.03 (v3.1, X/Y/Z-Faser) zu ===")
 
     unit_density = find_unit(
         work_part,
@@ -800,7 +800,7 @@ def main():
 
     mark_id = the_session.SetUndoMark(
         NXOpen.Session.MarkVisibility.Visible,
-        "K1.03 Balsa-Materialien v3.0 (X/Y/Z) zuweisen"
+        "K1.03 Balsa-Materialien v3.1 (X/Y/Z) zuweisen"
     )
 
     # Alle Volumenkörper nach Layer gruppieren (unabhängig von aktueller Layer-Sichtbarkeit)
@@ -891,7 +891,7 @@ def main():
     else:
         lw.WriteLine(f"ABGESCHLOSSEN: {total_assigned} Volumenkörper zugewiesen (bitte Hinweise oben prüfen).")
     lw.WriteLine(f"Kontrolle Materialien: Tools -> Materials -> Manage Materials ({active_mats} lokale Materialien)")
-    lw.WriteLine("Kontrolle CAD-Masse:   File -> Properties -> Mass (Soll netto v3.0: 0.0848 kg = 84,76 g)")
+    lw.WriteLine("Kontrolle CAD-Masse:   File -> Properties -> Mass (Soll netto v3.1: 0.0849 kg = 84,88 g)")
     lw.WriteLine(f"Hinweis FEM (Pre/Post): Alle {active_mats} PSOLID-Collectors auf CORDM = Absolute setzen (X/Y/Z ist im Material codiert).")
 
 

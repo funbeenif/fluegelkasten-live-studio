@@ -1162,7 +1162,7 @@ function evaluateBeam(st, lab = {}) {
   const dv1_in = hR2 + ((stufen_dir === 'unten' && nso2 === 0) ? beo2 : ((stufen_dir === 'oben' && nsu2 === 0) ? be2 : 0));
   const n_in_v1 = Math.max(0, n_v1 - 2);
   const L_rahmen_1_in = (b_vert > 0 && n_v1 > 0)
-    ? (Math.max(0, bi1 - 2 * Math.max(be1, b_vert)) + n_in_v1 * Math.max(0, hR1 - b_vert))
+    ? (Math.max(0, bi1 - 4.0) + n_in_v1 * Math.max(0, hR1 - b_vert))
     : 0;
   const L_rahmen_1_out = (b_vert > 0 && n_v1 > 0)
     ? (2 * hR2 + Math.max(0, bi2 - Math.max(2, n_v2) * b_vert) + Math.max(0, bi2 - 2 * Math.max(beo2, b_vert)))
@@ -1649,35 +1649,36 @@ function draw3D(res) {
         }
       }
 
-      // Variante 1 (v3.0): Schubfeld-Stufenrahmen
-      //  - Stufe 1 Hybrid: Innen-Druckrahmen LINKS (391..399, NUR Mitte y=-18..+18 -> 8 mm Luft zu 0,8-mm-Testfeldwänden!)
+      // Variante 1 (v3.1): Schubfeld-Stufenrahmen
+      //  - Stufe 1 Hybrid: Innen-Druckrahmen LINKS (391..399, 48-mm-Querriegel y=-24..+24 -> 2 mm Luft zu 0,8-mm-Testfeldwänden!)
       //                    + Außenrahmen RECHTS hinter 4-mm-Sperrholzrippe (403..411 in A2)
       //  - Stufe 2 Komplett LINKS auf höherer A2-Seite (591..599, direkter Druckschluss Str_UG_A2 <-> Str_UG_A3!)
       const bv = Number(state.b_vert);
       if (bv > 0 && (hasStepH || hasStrJump)) {
         if (isStep1) {
-          // Teil A: Innen-Druckrahmen LINKS (xr0 - bv .. xr0), streng eingerückt um >= max(beu, bv) vom Testfeld-Steg!
+          // Teil A: Innen-Druckrahmen LINKS (xr0 - bv .. xr0), 2 mm Luftspalt zu beiden 0,8-mm-Testfeldwänden!
           const xIn0 = xr0 - bv, xIn1 = xr0;
-          const yInMax = g.bi / 2 - Math.max(g.beu, bv);
-          if (yInMax > 1.0) {
+          const yHorMax = g.bi / 2 - 2.0;
+          const yVertMax = g.bi / 2 - Math.max(g.beu, bv);
+          if (yHorMax > 1.0) {
             if (state.stufen_dir === 'oben') {
-              // Oben gestuft: Druck/Zug-Querriegel oben unter OG-Stringern
+              // Oben gestuft: Druck/Zug-Querriegel oben unter OG-Stringern (2 mm Luft zu Testfeldwänden)
               const zH0 = zTiL + g.beo, zH1 = zTiL + g.beo + bv;
-              addBox(xIn0, xIn1, -yInMax, yInMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+              addBox(xIn0, xIn1, -yHorMax, yHorMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
               for (const sl of res.topSlots(g.sec, g.bi)) {
-                if (Math.abs(sl.yc) + bv / 2 <= yInMax + 0.2) {
+                if (Math.abs(sl.yc) + bv / 2 <= yVertMax + 0.2) {
                   addBox(xIn0, xIn1, sl.yc - bv / 2, sl.yc + bv / 2, zH1, zBiL - g.beu, COL_VERT, strAlpha, {}, '#115e59', 0.9);
                 }
               }
             } else {
-              // Unten (oder beidseitig) gestuft: horizontaler Druck-Querriegel auf Str_UG_A1_2/3 hinter Str_UG_A2_2 + 2 Innenpfosten
+              // Unten (oder beidseitig) gestuft: 48-mm-Querriegel über alle 4 Str_UG_A1 (2 mm Luft zu TF-Wänden) + 2 Innenpfosten
               const zH0 = zBiL - g.beu - bv, zH1 = zBiL - g.beu;
-              addBox(xIn0, xIn1, -yInMax, yInMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
+              addBox(xIn0, xIn1, -yHorMax, yHorMax, zH0, zH1, COL_VERT, strAlpha, {}, '#115e59', 0.9);
               if (g.nsu > 0 && g.bsu > 0) {
                 const gapL = (g.bi - 2 * g.beu - g.nsu * g.bsu) / (g.nsu + 1);
                 for (let s = 0; s < g.nsu; s++) {
                   const yc = -g.bi / 2 + g.beu + gapL * (s + 1) + g.bsu * s + g.bsu / 2;
-                  if (Math.abs(yc) + bv / 2 <= yInMax + 0.2 && zH0 > zTiL + g.beo + 0.5) {
+                  if (Math.abs(yc) + bv / 2 <= yVertMax + 0.2 && zH0 > zTiL + g.beo + 0.5) {
                     addBox(xIn0, xIn1, yc - bv / 2, yc + bv / 2, zTiL + g.beo, zH0, COL_VERT, strAlpha, {}, '#115e59', 0.9);
                   }
                 }
@@ -1960,7 +1961,7 @@ function draw2DViews(res) {
       if (isStep && state.n_vert > 0) {
         const gR = res.geoAt(xr + 0.5);
         if (isStep1) {
-          // Stufe 1 Hybrid: Innen-Druckrahmen links (Mitte, 8 mm Luft zu Testfeldwänden) + Außenrahmen rechts (403..411)
+          // Stufe 1 Hybrid: Innen-Druckrahmen links (48-mm-Querriegel, 2 mm Luft zu Testfeldwänden) + Außenrahmen rechts (403..411)
           ctx.fillStyle = 'rgba(13,148,136,0.58)';
           ctx.fillRect(X(xr - state.t_R / 2 - state.b_vert), Z(g.zTop + t_ho + g.beo), Math.max(2, state.b_vert * sx), Math.max(2, (g.hSt - g.beo - g.beu) * sy));
           ctx.fillStyle = '#0d9488';
@@ -2448,7 +2449,7 @@ function renderBOM(res) {
     [17, 'Plane Endrippen (x = 0 & L, netto)', `Brett ${fmt(tR, 1)} mm`, `${b1}×${h1} & ${b3}×${h3}`, `${fmt(tR, 1)} (Dicke)`, 2, ((b1 * h1 - A0) + (b3 * h3 - AL)) * tR * rhoF, 'plane Klebefläche ≥ 1000 mm², Ausschn. f. Str.'],
     [18, 'Massive Stufenrippen (S1: 4 mm Y+Z · S2: 2 mm)', `Brett ${fmt(tR, 1)} mm`, `2×${Math.round(bi1)}×${Math.round(hs1)} & ${Math.round(bi2)}×${Math.round(hs2)}`, `${fmt(2 * tR, 1)} / ${fmt(tR, 1)}`, 3, res.m_Stufenrippen - dV_flush * rhoF, 'S1 2×2 mm gekreuzt (Y+Z Sperrholz), S2 2 mm (Y); 0 % Loch, netto'],
     [19, 'Innenrippen (Pflicht- & reguläre)', `Brett ${fmt(tR, 1)} mm`, `Loch ${state.f_Loch} %`, `${fmt(tR, 1)} (Dicke)`, res.n_int1 + nrib2 + nrib3, (res.n_int1 * bi1 * res.hR1 + nrib2 * bi2 * res.hR2 + nrib3 * bi3 * res.hR3) * keep * tR * rhoF, 'inkl. Pflichtrippe 300 mm (u. 400 falls x_S1>400), Y-Faser'],
-    [20, 'Schubfeld-Stufenrahmen (S1 Hybrid + S2 links)', `Leiste ${bv}×${bv}`, `${bv} × ${bv}`, `${Math.round(res.L_rahmen_ges)} ges.`, nFrameStk, res.m_Vert, `S1: ${Math.round(res.L_rahmen_1_in)} mm innen links (8 mm TF-Luft) + ${Math.round(res.L_rahmen_1_out)} mm rechts · S2: ${Math.round(res.L_rahmen_2)} mm links (A2)`],
+    [20, 'Schubfeld-Stufenrahmen (S1 Hybrid + S2 links)', `Leiste ${bv}×${bv}`, `${bv} × ${bv}`, `${Math.round(res.L_rahmen_ges)} ges.`, nFrameStk, res.m_Vert, `S1: ${Math.round(res.L_rahmen_1_in)} mm innen links (2 mm TF-Luft) + ${Math.round(res.L_rahmen_1_out)} mm rechts · S2: ${Math.round(res.L_rahmen_2)} mm links (A2)`],
     [21, 'Opt. Längs-Knotenbleche (nur falls l_ueb>0)', `Brett ${fmt(tK / 2, 1)} mm`, `(Δh+b_s) × ${fmt(tK / 2, 1)}`, `${lU}`, lU > 0 ? 2 * (res.n_k1 + res.n_k2) : 0, lU * tK * (res.n_k1 * (res.dh_k1 + hsu2) + res.n_k2 * (res.dh_k2 + hsu3)) * rhoF, 'bei l_ueb = 0 mm nicht benötigt (0 Stk)']
   ];
   const totStk = items.reduce((s, r) => s + r[5], 0);
@@ -2561,7 +2562,7 @@ function renderBOM(res) {
     { ok: res.A_stirn_min >= 1000, t: 'Endplatten-Stirnfläche ≥ 1.000 mm²', d: `Wurzel = ${Math.round(res.A_stirn_1)} mm² · Spitze = ${Math.round(res.A_stirn_3)} mm² (Mindestfläche 1.000 mm²).` },
     { ok: res.gap_min >= 5.0, warn: res.gap_min < 5.0, t: `Rippen-Stegabstand zwischen Stringerlöchern (min. ${fmt(res.gap_min, 1)} mm)`, d: hasBeO ? `Durchlauf-Obergurt ohne Stoß (Eck ${beo1}×${beo1} über 0–800 mm, Zw.-Stringer ${bso1}×${bso1} auf fester y-Spur); verbleibender Balsasteg zwischen Stringer-Ausschnitten: OG ${fmt(res.gap_o1, 1)} mm, UG min. ${fmt(res.gap_min, 1)} mm.` : `Verbleibender Balsasteg zwischen Stringer-Ausschnitten in den Rippen: OG ${fmt(res.gap_o1, 1)} mm, min. ${fmt(res.gap_min, 1)} mm.` },
     { ok: true, t: 'Plane Endrippen & Ausrichtung Endplatten (LÖCHER UNTEN!)', d: 'An beiden Enden ebene Endrippe (Stringer durchgehend plan abgefeilt). Einspannung & Lasteinleitung mittig im Rechteck — Lasteinleitung mit Löchern UNTEN!' },
-    { ok: res.step_ok, warn: lU <= 0.01 && res.S_Knoten < state.S_min, t: 'Querschnittssprünge bündig + Stufenrahmen (S1 Hybrid + S2 links)', d: lU > 0.01 ? `Gestufte Stringer um ${lU} mm durchgesteckt & über Knotenbleche abgestützt (S_Knoten = ${fmt(Math.min(res.S_Knoten, 99), 2)}).` : `Stufe 1 (x=${x1}): 4-mm-Sperrholzrippe (2×2 mm gekreuzt Y+Z) + Hybrid-Rahmen (Innen-Druckrahmen ${Math.round(res.L_rahmen_1_in)} mm links mit 8 mm Luft zu den 0,8-mm-Testfeldwänden + Außenrahmen ${Math.round(res.L_rahmen_1_out)} mm rechts). Stufe 2 (x=${x2}): kompletter Rahmen (${Math.round(res.L_rahmen_2)} mm) links auf höherer A2-Seite (direkter Druckschluss A2↔A3; T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}).` },
+    { ok: res.step_ok, warn: lU <= 0.01 && res.S_Knoten < state.S_min, t: 'Querschnittssprünge bündig + Stufenrahmen (S1 Hybrid + S2 links)', d: lU > 0.01 ? `Gestufte Stringer um ${lU} mm durchgesteckt & über Knotenbleche abgestützt (S_Knoten = ${fmt(Math.min(res.S_Knoten, 99), 2)}).` : `Stufe 1 (x=${x1}): 4-mm-Sperrholzrippe (2×2 mm gekreuzt Y+Z) + Hybrid-Rahmen (Innen-Druckrahmen ${Math.round(res.L_rahmen_1_in)} mm links mit 2 mm Luft zu den 0,8-mm-Testfeldwänden + Außenrahmen ${Math.round(res.L_rahmen_1_out)} mm rechts). Stufe 2 (x=${x2}): kompletter Rahmen (${Math.round(res.L_rahmen_2)} mm) links auf höherer A2-Seite (direkter Druckschluss A2↔A3; T-Querschnitt S_b=${fmt(res.S_b_rippe, 2)} / S_q=${fmt(res.S_q_rippe, 2)}).` },
     { ok: true, t: '3-Schritt-Massenmessung im LBL', d: 'Schritt 1: Alle Einzelteile vor Einbau wiegen (Tabelle unten / Blatt 07). Schritt 2: Getrockneter Träger ohne Endplatten. Schritt 3: Mit aufgeklebten Endplatten.' }
   ];
   document.getElementById('bomChecklist').innerHTML = chkItems.map(c => {

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Siemens NX Open Python-Journal: Flügelkasten K1.03 (Einheitsleiste 8x8 mm, v3.0)
+Siemens NX Open Python-Journal: Flügelkasten K1.03 (Einheitsleiste 8x8 mm, v3.1)
 ================================================================================
 HAW Hamburg · HFL WiSe 2026/27 · Gruppe 5
 Kompatibel mit: Siemens NX 2412 Series & Designcenter NX 2606
@@ -14,8 +14,9 @@ Bauteilhistorie im Teilenavigator und verknüpften Ausdrücken (Strg+E):
   - Layer 40: 10 Rippenkörper (2,0 mm) inkl. 4-mm-Sperrholz-Stufenrippe an x = 400
               (Rippe_400_Stufe1_Y + Rippe_400_Stufe1_Z gekreuzt) & 8x8-Ausschnitten
   - Layer 50: Schubfeld-Stufenrahmen 8x8 mm (15 Körper):
-              * Stufe 1 Hybrid: 3 Innen-Druckstäbe links (x = 391..399, y = -18..+18,
-                8 mm Luft zu den 0,8-mm-Testfeldwänden!) + 5 Außen-Stäbe rechts (403..411)
+              * Stufe 1 Hybrid: 3 Innen-Druckstäbe links (x = 391..399, Querriegel 48 mm
+                über alle 4 A1-Stringer mit 2 mm Luft zu den 0,8-mm-Testfeldwänden!)
+                + 5 Außen-Stäbe rechts (403..411)
               * Stufe 2 komplett links auf höherer A2-Seite (x = 591..599, 7 Stäbe)
 
 Anwendung in Siemens NX / Designcenter NX:
@@ -363,23 +364,23 @@ def main():
         str_ug_a3.append(body)
 
     # ------------------------------------------------------------------
-    # Schritt 5: Schubfeld-Stufenrahmen 8x8 mm (Layer 50, Variante 1, 15 Stäbe)
+    # Schritt 5: Schubfeld-Stufenrahmen 8x8 mm (Layer 50, Variante 1 v3.1, 15 Stäbe)
     #   - Stufe 1 Hybrid (x = 400):
-    #     * Links (x = 391..399, NUR Mitte y = -18..+18 -> 8 mm Luft zu den
-    #       0,8-mm-Testfeld-Seitenwänden!): 1 Druck-Querriegel auf Str_UG_A1_2/3
-    #       direkt hinter Str_UG_A2_2 + 2 innere vertikale Pfosten (3 Stäbe, 110 mm)
+    #     * Links (x = 391..399, y = -24..+24 -> 2 mm Luft zu beiden 0,8-mm-Testfeldwänden!):
+    #       1 durchlaufender Druck-Querriegel (48 mm) über alle 4 Str_UG_A1 und hinter
+    #       allen 3 Str_UG_A2 (6/8 mm außen + 8/8 mm Mitte) + 2 innere vertikale Pfosten (3 Stäbe, 122 mm)
     #     * Rechts hinter 4-mm-Sperrholzrippe (x = 403..411 in A2): 2 äußere
     #       Eckpfosten an den 1,0-mm-Seitenwänden + 2 untere Querriegel zw. Str_UG_A2
     #       + 1 oberer Querriegel hinter Str_OG_Zw1 (5 Stäbe, 132 mm)
     #   - Stufe 2 komplett links auf höherer A2-Seite (x = 591..599, 7 Stäbe, 166 mm):
     #     * 3 vertikale Pfosten direkt auf Str_UG_A2 hinter Str_UG_A3 + 4 Querriegel
     # ------------------------------------------------------------------
-    # Stufe 1 Teil A – Innen-Druckrahmen links (391..399, Testfeldwände 100 % berührungsfrei!)
+    # Stufe 1 Teil A – Innen-Druckrahmen links (391..399, 2 mm Luft zu Testfeldwänden!)
     x_s1_in = "x_S1 - t_R/2 - b_str"
     create_param_block(
         work_part, unit_mm, "Rahmen_S1_In_Hor_U",
-        x_s1_in, "-bi/2 + b_str", "z_ug1_0 + b_str",
-        "b_str", "bi - 2*b_str", "b_str", "Rahmen"
+        x_s1_in, "-bi/2 + 2.0", "z_ug1_0 + b_str",
+        "b_str", "bi - 4.0", "b_str", "Rahmen"
     )
     create_param_block(
         work_part, unit_mm, "Rahmen_S1_In_Vert_L",
@@ -511,10 +512,10 @@ def main():
     except Exception:
         pass
 
-    lw.WriteLine("FERTIG! 51 benannte Volumenkörper (K1.03 v3.0, Variante 1) auf Layern 10/20/25/30/40/50 angelegt.")
-    lw.WriteLine("  - Stufe 1 (x=400): 4-mm-Sperrholzrippe (Y+Z) + Hybrid-Rahmen (Innen links mit 8 mm Testfeld-Luft + Außen rechts)")
+    lw.WriteLine("FERTIG! 51 benannte Volumenkörper (K1.03 v3.1, Variante 1) auf Layern 10/20/25/30/40/50 angelegt.")
+    lw.WriteLine("  - Stufe 1 (x=400): 4-mm-Sperrholzrippe (Y+Z) + Hybrid-Rahmen (48-mm-Querriegel links mit 2 mm Testfeld-Luft + Außen rechts)")
     lw.WriteLine("  - Stufe 2 (x=600): Kompletter 8x8-Stufenrahmen links auf höherer A2-Seite (x=591..599)")
-    lw.WriteLine("Nächster Schritt: nx_k103_balsa_material.py (v3.0) per Alt+F8 ausführen (6 orthotrope Materialien, CAD-Masse ~84,76 g).")
+    lw.WriteLine("Nächster Schritt: nx_k103_balsa_material.py (v3.1) per Alt+F8 ausführen (6 orthotrope Materialien, CAD-Masse ~84,88 g).")
 
 
 if __name__ == "__main__":
